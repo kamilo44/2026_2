@@ -1,0 +1,949 @@
+\section*{1. Introducción}
+
+La idea de que las macromoléculas biológicas registran el paso del tiempo evolutivo se remonta a Zuckerkandl y Pauling (1965), quienes, al comparar proteínas homólogas entre especies —en particular, cadenas de hemoglobina—, observaron que el número de diferencias de aminoácidos crece de forma aproximadamente lineal con el tiempo transcurrido desde la divergencia indicado por el registro fósil. Esta regularidad, conocida como \textbf{reloj molecular}, recibió poco después un fundamento teórico en la teoría neutral de Kimura (1968): si la mayoría de las sustituciones que se fijan en una población son selectivamente neutras, la tasa de sustitución por sitio coincide con la tasa de mutación y es, por tanto, aproximadamente constante en el tiempo. Desde entonces, el reloj molecular es la herramienta estándar para construir escalas temporales de la evolución, desde la datación de la separación entre dos especies hasta la calibración de árboles filogenéticos completos (Kumar, 2005).
+
+Para traducir las diferencias observadas entre secuencias en una estimación de tiempo se necesita un modelo probabilístico del proceso de sustitución. El enfoque clásico describe la base presente en un sitio fijo del ADN, a lo largo de un linaje, como una \textbf{cadena de Markov} con espacio de estados $S=\{A,T,C,G\}$, bajo tres supuestos: (i) \textit{propiedad de Markov}: la probabilidad de que el sitio cambie depende sólo de la base actual y no de su historia; (ii) \textit{homogeneidad temporal}: las probabilidades de transición no varían en el tiempo, lo que constituye la formulación probabilística del reloj molecular; y (iii) los sitios evolucionan de forma \textit{independiente e idénticamente distribuida}, de modo que un alineamiento de $L$ sitios proporciona $L$ realizaciones de la misma cadena (Yang, 2014). Si $P$ es la matriz de transición asociada a un paso de duración fija $\Delta t$, las ecuaciones de Chapman–Kolmogorov dan la probabilidad de pasar de la base $i$ a la base $j$ en $n$ pasos como $(P^n)_{ij}$ (Häggström, 2002). La literatura filogenética suele formular estos modelos en tiempo continuo, $P(t)=e^{Qt}$, con un generador $Q$; el enfoque en tiempo discreto que adoptamos se relaciona con aquél mediante $P=e^{Q\Delta t}$. La pregunta inversa —cuándo una matriz estocástica observada proviene de un generador, o admite raíces que sean a su vez estocásticas— es el problema de inmersión (\textit{embedding problem}) planteado por Kingman (1962), y resulta central cuando se pretende recuperar la matriz de un paso a partir de datos acumulados durante millones de años.
+
+Los modelos de sustitución forman una jerarquía según las restricciones que imponen sobre $P$ (o $Q$). El más simple, de Jukes y Cantor (1969), supone que todos los cambios entre nucleótidos son equiprobables y conduce a la conocida corrección de la proporción observada de sitios distintos $q$ por sustituciones múltiples, $d=-\tfrac{3}{4}\log\!\left(1-\tfrac{4}{3}q\right)$. Sin embargo, la bioquímica del ADN no es simétrica: las bases se dividen en purinas ($A,G$) y pirimidinas ($C,T$), y las \textbf{transiciones} (cambios dentro de cada clase, $A\leftrightarrow G$ y $C\leftrightarrow T$) son mucho más frecuentes que las \textbf{transversiones} (cambios entre clases). Kimura (1980) incorporó esta asimetría con un modelo de dos parámetros; Hasegawa, Kishino y Yano (1985) añadieron frecuencias de equilibrio desiguales y lo aplicaron precisamente a datar la separación entre humanos y grandes simios con ADN mitocondrial; y Tavaré (1986) formuló el modelo reversible en el tiempo más general, base de la inferencia filogenética por máxima verosimilitud (Felsenstein, 1981).
+
+El ADN mitocondrial (ADNmt) es especialmente adecuado para este tipo de análisis en primates. Brown, George y Wilson (1979) mostraron que evoluciona del orden de diez veces más rápido que la fracción de copia única del genoma nuclear, por lo que acumula diferencias medibles en escalas de pocos millones de años. Al secuenciar un segmento de ADNmt de humano, chimpancé, gorila, orangután y gibón, Brown et al. (1982) documentaron además un fuerte sesgo hacia las transiciones, cuya proporción disminuye a medida que aumenta la distancia evolutiva: una señal de \textbf{saturación}, es decir, de sustituciones múltiples en un mismo sitio que dejan de ser visibles en la comparación directa. Dentro del ADNmt, el gen del citocromo \textit{b} (MT-CYB, de unos 1.140 pb) se ha usado ampliamente como marcador filogenético en mamíferos desde el trabajo de Irwin, Kocher y Wilson (1991). Para calibrar el modelo, los tiempos de divergencia de referencia se toman de TimeTree 5, una síntesis de los tiempos de divergencia publicados en miles de estudios (Kumar et al., 2022).
+
+El mismo principio se aplica a proteínas, con un espacio de 20 estados. Las matrices PAM de Dayhoff, Schwartz y Orcutt (1978) se construyen estimando una matriz de transición de un paso (PAM1, que corresponde a una mutación aceptada por cada 100 residuos) a partir de proteínas muy emparentadas, y obteniendo PAM$n$ como su $n$-ésima potencia: una cadena de Markov homogénea en tiempo discreto en sentido estricto. Las matrices BLOSUM (Henikoff y Henikoff, 1992), en cambio, se estiman directamente de bloques conservados con distintos niveles de identidad, sin extrapolar mediante potencias. Estas matrices de sustitución son hoy la base de los algoritmos de alineamiento y búsqueda en bases de datos de secuencias.
+
+En este trabajo modelamos la evolución de cada sitio del gen MT-CYB como una cadena de Markov homogénea en tiempo discreto sobre $S=\{A,T,C,G\}$. A partir de las secuencias de seis primates —humano, chimpancé, gorila, orangután, gibón y macaco—, usamos al humano como referencia, estimamos la matriz de transición de un paso a partir de las comparaciones pareadas y de los tiempos de divergencia de TimeTree, y evaluamos la capacidad del modelo para recuperar dichos tiempos a partir de las diferencias observadas. El análisis se hace primero con el gen MT-CYB (1.141 pb) y luego se repite con el genoma mitocondrial completo (15.844 pb alineados), con dos fines: contrastar la precisión de los conteos y, sobre todo, de las probabilidades estimadas, y distinguir qué limitaciones del modelo se deben al tamaño de la muestra y cuáles a sus supuestos. Discutimos además las limitaciones del enfoque: la saturación en las divergencias más profundas, la heterogeneidad de tasas entre sitios y linajes, y las dificultades del problema de inmersión al extraer raíces de matrices estocásticas empíricas.
+
+\section*{2. Problema y objetivos}
+
+\textbf{Problema:} Dadas dos secuencias de nucleótidos que divergieron de un ancestro común hace $n$ pasos de tiempo, ¿cómo modelar el cambio en cada sitio y cómo estimar $n$ a partir de las diferencias observadas?
+
+\textbf{Objetivo general:} Estudiar la sustitución de nucleótidos en un sitio del ADN como una cadena de Markov finita y homogénea —analizando su irreducibilidad, aperiodicidad, distribución estacionaria y reversibilidad— e implementar un modelo computacional que permita estimar tiempos de divergencia en primates a partir del gen MT-CYB (citocromo \textit{b}), caracterizando los alcances y límites del reloj molecular.
+
+\textbf{Objetivos específicos:}
+
+\begin{enumerate}
+\item Formular el modelo por sitio y demostrar que, si el ancestro común está en la distribución estacionaria $\pi$, la cadena es reversible y ambas ramas evolucionan de forma independiente con la misma matriz $P$, la distribución conjunta de las bases en dos especies actuales es $F_n=\Pi P^{2n}$, con $\Pi=\operatorname{diag}(\pi)$; en particular, $F_n$ es simétrica.
+\item Contrastar empíricamente los supuestos del modelo en el alineamiento: la simetría de la matriz de conteos, mediante la prueba de Bowker, que contrasta que ambos linajes evolucionen con el mismo proceso, y la estabilidad de la composición de bases entre especies.
+\item Estimar la matriz de un paso $P$ a partir de la matriz de divergencia y de los tiempos de calibración, verificar si es estocástica, irreducible y aperiódica, y analizar los casos en que no existe una raíz estocástica (problema de inmersión).
+\item Demostrar que la identidad esperada $p(m)=\sum_i \pi_i (P^m)_{ii}$ es estrictamente decreciente y converge a $\sum_i \pi_i^2$, y usarla para estimar los tiempos de divergencia, validando con la estrategia de dejar una especie fuera y contrastando con TimeTree.
+\item Relacionar la saturación con la convergencia a la distribución estacionaria, cuantificar el horizonte temporal del reloj y verificar por simulación (funciones de iniciación $\psi$ y de actualización $\phi$) el sesgo y la varianza del estimador según el tiempo de divergencia.
+\item Repetir el análisis con el genoma mitocondrial completo y contrastarlo con el gen MT-CYB: precisión de los conteos y de las probabilidades estimadas, y si las discrepancias entre el modelo y los datos se reducen al aumentar el tamaño de la muestra.
+\end{enumerate}
+
+\section*{3. Marco teórico}
+
+Seguimos la notación y los resultados de Häggström (2002), capítulos 1 a 6. Los resultados del libro se citan con su numeración original (por ejemplo, \textit{Teorema 5.2} es el teorema de convergencia de cadenas de Markov). Los resultados propios del trabajo se numeran como \textit{Lema}, \textit{Proposición} y \textit{Corolario} 1, 2, \ldots{}, con demostración.
+
+\textbf{Notación.} $\mathbf 1=(1,1,1,1)^\top$; para un vector de probabilidad $\pi$ con entradas positivas, $\Pi=\operatorname{diag}(\pi_1,\dots,\pi_4)$, $\Pi^{1/2}=\operatorname{diag}(\sqrt{\pi_1},\dots,\sqrt{\pi_4})$ y $\sqrt{\pi}=(\sqrt{\pi_1},\dots,\sqrt{\pi_4})^\top$. Para una matriz estocástica $P$, $P^m(i,\cdot)$ denota la fila $i$ de $P^m$.
+
+\subsection*{3.1. La cadena de sustitución en un sitio}
+
+\textbf{Espacio de estados.} $S=\{s_1,s_2,s_3,s_4\}=\{A,T,C,G\}$. Con este orden, las transiciones ($A\leftrightarrow G$, $C\leftrightarrow T$) ocupan la antidiagonal de la matriz de transición, es decir, las entradas $(1,4)$, $(4,1)$, $(2,3)$ y $(3,2)$, y las transversiones el resto de las entradas fuera de la diagonal.
+
+\textbf{El proceso.} Fijamos un sitio del gen y un linaje, y discretizamos el tiempo en pasos de duración $\Delta t$. Sea $X_k\in S$ la base presente en ese sitio en el instante $k\Delta t$. Modelamos $(X_0,X_1,\dots)$ como una cadena de Markov homogénea con matriz de transición $P$ (Häggström, Definición 2.1):
+
+
+\[\mathbb P(X_{k+1}=s_j\mid X_0=s_{i_0},\dots,X_{k-1}=s_{i_{k-1}},X_k=s_i)=\mathbb P(X_{k+1}=s_j\mid X_k=s_i)=P_{i,j}.\]
+
+
+La propiedad de Markov expresa que la probabilidad de mutar depende sólo de la base actual; la homogeneidad (que $P$ no dependa de $k$) es la formulación probabilística del \textbf{reloj molecular}. Por el Teorema 2.1, si $\mu^{(0)}$ es la distribución inicial, la distribución en el instante $k$ es $\mu^{(k)}=\mu^{(0)}P^k$, y $(P^k)_{i,j}=\mathbb P(X_k=s_j\mid X_0=s_i)$.
+
+\textbf{Dos especies actuales.} Consideramos un ancestro común en el instante $0$, cuya base en el sitio es $Z$. A partir de él surgen dos linajes, $(X^{(1)}_k)_{k=0}^{n_1}$ y $(X^{(2)}_k)_{k=0}^{n_2}$, con $X^{(1)}_0=X^{(2)}_0=Z$. Las bases observadas hoy en las dos especies son $X:=X^{(1)}_{n_1}$ e $Y:=X^{(2)}_{n_2}$. El ancestro no se observa. Trabajamos bajo las siguientes hipótesis:
+
+\begin{itemize}
+\item \textbf{(H1)} Cada linaje es una cadena de Markov homogénea con \textbf{la misma} matriz $P$.
+\item \textbf{(H2)} Condicionalmente a $Z$, los dos linajes evolucionan de forma independiente.
+\item \textbf{(H3)} $Z\sim\pi$, donde $\pi$ es una distribución estacionaria de $P$ (Definición 5.1).
+\item \textbf{(H4)} $P$ es reversible respecto de $\pi$ (Definición 6.1).
+\item \textbf{(H5)} Los $L$ sitios del alineamiento son copias independientes e idénticamente distribuidas del par $(X,Y)$.
+\item \textbf{(H6)} $P_{i,i}>\tfrac12$ para todo $i$.
+\end{itemize}
+
+(H6) es una condición sobre la escala temporal. Basta tomar $\Delta t$ suficientemente pequeño: con $\Delta t=0{,}1$ Ma, la probabilidad de que un sitio de MT-CYB cambie en un paso es del orden de $10^{-3}$. Cuando hablemos de ``tiempo de divergencia'' supondremos además $n_1=n_2=n$; esto es (H1) aplicada al reloj: en ambos linajes transcurre el mismo tiempo desde la separación.
+
+\subsection*{3.2. Irreducibilidad, aperiodicidad y distribución estacionaria}
+
+Recordemos que la cadena es \textbf{irreducible} si para todo par $s_i,s_j$ existe $m$ con $(P^m)_{i,j}>0$ (Definición 4.1), y que el período de $s_i$ es $d(s_i)=\gcd\{m\ge 1:(P^m)_{i,i}>0\}$, siendo la cadena \textbf{aperiódica} si $d(s_i)=1$ para todo $i$ (Definición 4.2).
+
+\textbf{Lema 1.} \textit{(a) Si $P_{i,i}>0$ para todo $i$, la cadena es aperiódica; en particular, (H6) implica aperiodicidad. (b) Si $P_{i,j}>0$ para todo $i,j$, la cadena es irreducible. (c) Si la cadena es irreducible y $\pi$ es estacionaria, entonces $\pi_i>0$ para todo $i$.}
+
+\textit{Demostración.} (a) Si $P_{i,i}>0$, entonces $1\in\{m\ge1:(P^m)_{i,i}>0\}$ y el máximo común divisor de ese conjunto es $1$. (b) Basta tomar $m=1$. (c) Como $\sum_i\pi_i=1$, existe $l$ con $\pi_l>0$. Dado $j$, por irreducibilidad existe $m$ con $(P^m)_{l,j}>0$. Como $\pi=\pi P^m$, se tiene $\pi_j=\sum_i\pi_i(P^m)_{i,j}\ge\pi_l(P^m)_{l,j}>0$. $\blacksquare$
+
+La condición (b) es biológicamente natural: en un paso, cualquier base puede sustituirse por cualquier otra con probabilidad positiva, aunque sea pequeña. En adelante suponemos que $P$ es irreducible. Bajo irreducibilidad y aperiodicidad se aplican los tres resultados centrales del capítulo 5:
+
+\begin{itemize}
+\item \textit{Teorema 5.1 (existencia):} existe al menos una distribución estacionaria $\pi$.
+\item \textit{Teorema 5.3 (unicidad):} esa distribución es única.
+\item \textit{Teorema 5.2 (convergencia):} para cualquier distribución inicial $\mu^{(0)}$, $\;d_{TV}(\mu^{(k)},\pi)\to 0$ cuando $k\to\infty$, donde $d_{TV}(\nu,\nu')=\tfrac12\sum_i\lvert\nu_i-\nu'_i\rvert$ (Definición 5.2).
+\end{itemize}
+
+\textbf{Interpretación.} Tomando $\mu^{(0)}=\delta_{s_i}$, el Teorema 5.2 dice que $P^k(i,\cdot)\to\pi$ para cada $i$: tras un tiempo largo, la base presente en el sitio es prácticamente independiente de la base ancestral. Ésta es la formulación matemática de la \textbf{saturación}. La diferencia entre dos secuencias deja de crecer con el tiempo, y con ella se pierde la información que el reloj necesita. Además, bajo (H3) la composición de bases de cada especie actual es $\mu^{(n)}=\pi P^n=\pi$: todas las especies deben tener, en promedio, la misma composición, igual a $\pi$. Con comparaciones por pares, sin embargo, esta consecuencia no permite contrastar (H3): véase la Observación de la sección 3.4.
+
+\textbf{Observación (¿cuándo es $\pi$ uniforme?).} La distribución uniforme $u=(\tfrac14,\tfrac14,\tfrac14,\tfrac14)$ es estacionaria si y sólo si $P$ es \textbf{doblemente estocástica}, es decir, si además de las filas también sus columnas suman $1$.
+
+\textit{Demostración.} $(uP)_j=\tfrac14\sum_iP_{i,j}$, así que $uP=u$ si y sólo si $\sum_iP_{i,j}=1$ para todo $j$. $\blacksquare$
+
+Equivalentemente, en cada base el flujo de entrada $\sum_{i\ne j}P_{i,j}$ iguala al de salida $1-P_{j,j}$. Los modelos de Jukes y Cantor (1969) y de Kimura (1980) tienen matrices simétricas, que son doblemente estocásticas: por eso predicen $\pi=\tfrac14$. Si $P$ no es doblemente estocástica, la composición de equilibrio se desplaza hacia las bases que reciben más de lo que pierden.
+
+\subsection*{3.3. Reversibilidad}
+
+Una distribución $\pi$ es \textbf{reversible} para $P$ si $\pi_iP_{i,j}=\pi_jP_{j,i}$ para todo $i,j$ (Definición 6.1). Por el Teorema 6.1, toda distribución reversible es estacionaria. En forma matricial, la condición de reversibilidad dice que $\Pi P$ es simétrica, es decir, $\Pi P=P^\top\Pi$.
+
+\textbf{Lema 2.} \textit{Si $P$ es reversible respecto de $\pi$, entonces $P^m$ es reversible respecto de $\pi$ para todo $m\ge 0$; es decir, $\Pi P^m$ es simétrica.}
+
+\textit{Demostración.} Aplicando $m$ veces la identidad $\Pi P=P^\top\Pi$:
+
+\[\Pi P^m=(\Pi P)P^{m-1}=P^\top\Pi P^{m-1}=(P^\top)^2\Pi P^{m-2}=\cdots=(P^\top)^m\Pi=(\Pi P^m)^\top.\qquad\blacksquare\]
+
+
+\textbf{Cadena invertida en el tiempo.} Si $\pi$ es estacionaria y positiva, definimos $\tilde P=\Pi^{-1}P^\top\Pi$, es decir, $\tilde P_{i,j}=\pi_jP_{j,i}/\pi_i$. Es una matriz estocástica, porque $\sum_j\pi_jP_{j,i}=\pi_i$. Su interpretación es la siguiente: si $X_0\sim\pi$, entonces $\mathbb P(X_k=s_j\mid X_{k+1}=s_i)=\tilde P_{i,j}$, de modo que $\tilde P$ describe la cadena recorrida hacia atrás en el tiempo. La condición $P$ reversible equivale a $\tilde P=P$: la cadena ``se ve igual'' hacia adelante y hacia atrás (Häggström, Problema 6.3).
+
+\subsection*{3.4. Distribución conjunta de las bases en dos especies actuales}
+
+Éste es el resultado que conecta el modelo con los datos: lo que observamos no es una trayectoria de la cadena, sino el par $(X,Y)$ en los extremos de dos ramas.
+
+\textbf{Proposición 1.} \textit{Bajo (H1)–(H3), con ramas de $n_1$ y $n_2$ pasos,}
+
+\[\mathbb P(X=s_i,\;Y=s_j)=\big((P^{n_1})^\top\,\Pi\,P^{n_2}\big)_{i,j}.\]
+
+\textit{Si además vale (H4), entonces}
+
+\[\mathbb P(X=s_i,\;Y=s_j)=\pi_i\,(P^{n_1+n_2})_{i,j},\qquad\text{es decir,}\qquad F:=\big(\mathbb P(X=s_i,Y=s_j)\big)_{i,j}=\Pi P^{n_1+n_2}.\]
+
+
+\textit{Demostración.} Por la ley de probabilidad total sobre el valor de $Z$, la independencia condicional (H2), y el Teorema 2.1 junto con (H1) y (H3):
+
+\[\mathbb P(X=s_i,Y=s_j)=\sum_{k}\mathbb P(Z=s_k)\,\mathbb P(X=s_i\mid Z=s_k)\,\mathbb P(Y=s_j\mid Z=s_k)=\sum_k\pi_k\,(P^{n_1})_{k,i}\,(P^{n_2})_{k,j},\]
+
+que es la entrada $(i,j)$ de $(P^{n_1})^\top\Pi P^{n_2}$. Bajo (H4), el Lema 2 da $\pi_k(P^{n_1})_{k,i}=\pi_i(P^{n_1})_{i,k}$, de donde
+
+\[\mathbb P(X=s_i,Y=s_j)=\pi_i\sum_k(P^{n_1})_{i,k}(P^{n_2})_{k,j}=\pi_i\,(P^{n_1+n_2})_{i,j}.\qquad\blacksquare\]
+
+
+\textbf{Corolario 1.} \textit{Bajo (H1)–(H4) con $n_1=n_2=n$, sea $F_n:=\Pi P^{2n}$. Entonces:}
+
+\begin{enumerate}
+\item \textit{$F_n$ es simétrica, y ambas marginales son $\pi$: $F_n\mathbf 1=\pi^\top$ y $\mathbf 1^\top F_n=\pi$.}
+\item \textit{$\mathbb P(Y=s_j\mid X=s_i)=(P^{2n})_{i,j}$. Condicionando a la base actual de una especie, la otra se comporta como el estado de \textbf{una sola} cadena de $2n$ pasos que parte de esa base. Es el ``principio de la polea'' de Felsenstein (1981).}
+\item \textit{$F$ depende de $(n_1,n_2)$ sólo a través de $n_1+n_2$. Con dos especies, la posición del ancestro sobre la rama no es identificable; lo que permite hablar de ``tiempo desde la divergencia'', $(n_1+n_2)/2$, es el supuesto de reloj $n_1=n_2$.}
+\end{enumerate}
+
+\textit{Demostración.} 1. La simetría es el Lema 2 con $m=2n$. Las marginales salen de que $P^{2n}\mathbf 1=\mathbf 1$ y $\pi P^{2n}=\pi$. 2. $\mathbb P(Y=s_j\mid X=s_i)=\pi_i(P^{2n})_{i,j}/\pi_i$, usando el punto 1 y $\pi_i>0$ (Lema 1(c)). 3. Es inmediato de la Proposición 1. $\blacksquare$
+
+\textbf{Observación (qué se puede contrastar y qué no).} Si el ancestro tiene una distribución cualquiera $\mu$, no necesariamente estacionaria, el cálculo de la demostración de la Proposición 1 da $F=(P^{n_1})^\top\operatorname{diag}(\mu)\,P^{n_2}$. Con $n_1=n_2=n$, esta matriz es simétrica \textbf{para cualquier $P$, sea reversible o no, y para cualquier $\mu$}. Por lo tanto, una prueba de simetría sobre los conteos (Bowker, 1948) contrasta (H1) y (H2) con ramas iguales, es decir, que ambos linajes evolucionen con el mismo proceso. No contrasta la estacionariedad del ancestro (H3) ni la reversibilidad (H4). Bajo (H3), lo que la reversibilidad aporta es la forma $\Pi^{-1}F=P^{2n}$. En general, $\Pi^{-1}F=\Pi^{-1}(P^n)^\top\Pi\,P^n=\tilde P^{\,n}P^n$: se retrocede $n$ pasos con la cadena invertida y se avanza $n$ pasos con la original. Ambas expresiones coinciden exactamente cuando $\tilde P=P$. La igualdad de las composiciones de bases de las dos especies tampoco contrasta (H3): las dos marginales de $F$ valen $\mu P^n$ para cualquier $\mu$, de modo que esa igualdad es una consecuencia de la simetría. Además, como $F$ es simétrica, la matriz $\operatorname{diag}(c)^{-1}F$, con $c=\mu P^n$ la marginal común, es siempre reversible respecto de $c$ y tiene a $c$ por distribución estacionaria. Por eso, que la matriz estimada sea casi reversible, o que su distribución estacionaria se parezca a la composición observada, tampoco contrasta (H3) ni (H4).
+
+\textbf{Proposición 2 (estimador de máxima verosimilitud de $F$).} \textit{Sea $N=(N_{i,j})$ la matriz de conteos del alineamiento, donde $N_{i,j}$ es el número de sitios con $s_i$ en la especie 1 y $s_j$ en la especie 2, y $L=\sum_{i,j}N_{i,j}$. Bajo (H5), $N\sim\text{Multinomial}(L,F)$. El máximo de la verosimilitud sobre las matrices de probabilidad simétricas se alcanza en}
+
+\[\hat F_{i,j}=\frac{N_{i,j}+N_{j,i}}{2L}.\]
+
+
+\textit{Demostración.} La log-verosimilitud es $\ell(F)=\sum_{i,j}N_{i,j}\log F_{i,j}$. Si $F$ es simétrica, sus parámetros libres son $\theta_{i,i}=F_{i,i}$ y $\theta_{i,j}=F_{i,j}=F_{j,i}$ para $i<j$, y
+
+\[\ell=\sum_i N_{i,i}\log\theta_{i,i}+\sum_{i<j}(N_{i,j}+N_{j,i})\log\theta_{i,j},\qquad\text{sujeto a}\quad \sum_i\theta_{i,i}+2\sum_{i<j}\theta_{i,j}=1.\]
+
+Con un multiplicador de Lagrange $\eta$, las condiciones de primer orden son $N_{i,i}/\theta_{i,i}=\eta$ y $(N_{i,j}+N_{j,i})/\theta_{i,j}=2\eta$. Sustituyendo en la restricción se obtiene $\eta=L$. Como $\ell$ es cóncava en los $\theta$, el punto crítico es el máximo. $\blacksquare$
+
+Por la Ley de los Grandes Números (Häggström, Teorema 1.2), aplicada a los indicadores $I_{\{X=s_i,Y=s_j\}}$ de cada sitio, $\hat F\to F$ en probabilidad cuando $L\to\infty$.
+
+\subsection*{3.5. Estructura espectral de una cadena reversible}
+
+\textbf{Lema 3.} \textit{Si $P$ es reversible respecto de $\pi>0$, la matriz $A:=\Pi^{1/2}P\,\Pi^{-1/2}$ es simétrica. En consecuencia, existen una matriz ortogonal $W$ y valores propios reales $\lambda_1,\dots,\lambda_4$ tales que $A=W\Lambda W^\top$, con $\Lambda=\operatorname{diag}(\lambda_k)$, y}
+
+\[P^m=\Pi^{-1/2}\,W\Lambda^mW^\top\,\Pi^{1/2},\qquad (P^m)_{i,j}=\sqrt{\tfrac{\pi_j}{\pi_i}}\;\sum_{k=1}^{4}\lambda_k^m\,W_{i,k}W_{j,k}\qquad(m\ge 0).\]
+
+
+\textit{Demostración.} $A_{i,j}=\sqrt{\pi_i}P_{i,j}/\sqrt{\pi_j}=\pi_iP_{i,j}/\sqrt{\pi_i\pi_j}$, que es simétrica por la Definición 6.1. Por el teorema espectral, $A=W\Lambda W^\top$. Además $P=\Pi^{-1/2}A\Pi^{1/2}$, así que $P^m=\Pi^{-1/2}A^m\Pi^{1/2}$. $\blacksquare$
+
+\textbf{Lema 4.} \textit{Bajo las hipótesis del Lema 3:}
+
+\begin{itemize}
+\item \textit{(a) $A\sqrt\pi=\sqrt\pi$, y $\sqrt\pi$ es unitario;}
+\item \textit{(b) $\lvert\lambda_k\rvert\le 1$ para todo $k$;}
+\item \textit{(c) si además vale (H6), entonces $\lambda_k>0$ para todo $k$.}
+\end{itemize}
+
+\textit{Demostración.} (a) $A\sqrt\pi=\Pi^{1/2}P\,\Pi^{-1/2}\sqrt\pi=\Pi^{1/2}P\mathbf 1=\Pi^{1/2}\mathbf 1=\sqrt\pi$, y $\lVert\sqrt\pi\rVert^2=\sum_i\pi_i=1$. (b) $A$ y $P$ son semejantes, así que tienen los mismos valores propios. Si $Pv=\lambda v$ con $v\ne0$ y $\lvert v_i\rvert=\max_l\lvert v_l\rvert$, entonces $\lvert\lambda\rvert\lvert v_i\rvert=\lvert\sum_jP_{i,j}v_j\rvert\le\lvert v_i\rvert$. (c) Por el teorema de los círculos de Gershgorin aplicado a $P$, cada valor propio cumple $\lvert\lambda-P_{i,i}\rvert\le\sum_{j\ne i}P_{i,j}=1-P_{i,i}$ para algún $i$. Como $\lambda$ es real, $\lambda\ge 2P_{i,i}-1>0$. $\blacksquare$
+
+\textbf{Proposición 3.} \textit{Si $P$ es irreducible, reversible respecto de $\pi$ y satisface (H6), entonces, ordenando los valores propios de mayor a menor y tomando $W_{\cdot,1}=\sqrt\pi$,}
+
+\[1=\lambda_1>\lambda_2\ge\lambda_3\ge\lambda_4>0.\]
+
+
+\textit{Demostración.} Por el Lema 4, $\lambda_1=1$ (con vector propio $\sqrt\pi$) y todos los $\lambda_k\in(0,1]$. Falta ver que $\lambda_k<1$ para $k\ge2$. Por el Lema 1(a), la cadena es aperiódica. Aplicando el Teorema 5.2 con $\mu^{(0)}=\delta_{s_i}$ para cada $i$, se obtiene $P^m\to\mathbf 1\pi$ (todas las filas tienden a $\pi$). Entonces
+
+\[\Lambda^m=W^\top\Pi^{1/2}P^m\Pi^{-1/2}W\;\longrightarrow\;W^\top\Pi^{1/2}\mathbf 1\,\pi\,\Pi^{-1/2}W=W^\top\sqrt\pi\,\sqrt\pi^{\top}W=e_1e_1^\top,\]
+
+porque $W^\top\sqrt\pi=e_1$ al ser $\sqrt\pi$ la primera columna de la matriz ortogonal $W$. Así, $\lambda_k^m\to0$ para todo $k\ge2$, lo que exige $\lambda_k<1$. $\blacksquare$
+
+\textbf{Corolario 2 (velocidad de convergencia).} \textit{Bajo las hipótesis de la Proposición 3, para todo $i$ y todo $m\ge0$,}
+
+\[d_{TV}\big(P^m(i,\cdot),\pi\big)\le\frac{\lambda_2^{\,m}}{\sqrt{\pi_i}}.\]
+
+
+\textit{Demostración.} En el Lema 3, el término $k=1$ vale $\sqrt{\pi_j/\pi_i}\sqrt{\pi_i}\sqrt{\pi_j}=\pi_j$. Luego
+
+\[\lvert(P^m)_{i,j}-\pi_j\rvert\le\sqrt{\tfrac{\pi_j}{\pi_i}}\;\lambda_2^m\sum_{k\ge2}\lvert W_{i,k}\rvert\lvert W_{j,k}\rvert\le\sqrt{\tfrac{\pi_j}{\pi_i}}\;\lambda_2^m,\]
+
+donde la última desigualdad es la de Cauchy–Schwarz, ya que las filas de $W$ tienen norma 1. Sumando sobre $j$ y usando de nuevo Cauchy–Schwarz, $\sum_j\sqrt{\pi_j}\le\sqrt4\,(\sum_j\pi_j)^{1/2}=2$:
+
+\[d_{TV}=\tfrac12\sum_j\lvert(P^m)_{i,j}-\pi_j\rvert\le\tfrac12\,\frac{\lambda_2^m}{\sqrt{\pi_i}}\cdot 2.\qquad\blacksquare\]
+
+
+\textbf{Interpretación.} El Teorema 5.2 dice \textit{que} la cadena olvida la base ancestral; el Corolario 2 dice \textit{a qué velocidad}: geométricamente, con razón $\lambda_2$. La cantidad $\tau=-1/\log\lambda_2$ (en pasos) es la escala de tiempo en que la memoria de la base ancestral decae en un factor $e$, y fija el horizonte temporal del reloj molecular.
+
+\subsection*{3.6. Estimación de la matriz de un paso y problema de inmersión}
+
+Por el Corolario 1, $\Pi^{-1}F_n=P^{2n}$. Para obtener la matriz de un paso a partir de una divergencia de tiempo conocido hay que resolver $R^{2n}=D$, con $D:=\Pi^{-1}F_n$, es decir, extraer una raíz $2n$-ésima de $D$. Numéricamente se calcula como
+
+\[\hat P=\exp\!\Big(\tfrac{1}{2n}\log D\Big),\]
+
+con $m=2n$ (Higham, 2008). Por construcción $\hat P^{\,m}=D$, pero nada garantiza que $\hat P$ sea una matriz estocástica: puede tener entradas negativas.
+
+\textbf{El problema de inmersión.} Sea $Q:=\log D$, de modo que $\hat P=\exp(Q/m)$. Como las filas de $D$ suman $1$, se tiene $Q\mathbf 1=0$. Desarrollando la exponencial,
+
+\[\hat P=I+\tfrac1m Q+O(m^{-2}).\]
+
+De aquí: si $Q_{i,j}<0$ para algún $i\ne j$, entonces $\hat P$ tiene una entrada negativa para todo $m$ suficientemente grande; si $Q_{i,j}>0$ para todo $i\ne j$, entonces $\hat P$ es estocástica para todo $m$ suficientemente grande. Es decir, al refinar el paso temporal, la raíz es una matriz de transición esencialmente si y sólo si $Q$ es un generador de una cadena en tiempo continuo ($D=e^{Q}$). Ésta es la versión, para nuestro problema, del \textbf{problema de inmersión} de Kingman (1962). Higham y Lin (2011) dan condiciones espectrales necesarias para que exista una raíz estocástica, y Verbyla et al. (2013) estudiaron el problema empíricamente en alineamientos reales. En la práctica, una estimación $\hat F$ con pares de bases de conteo cero puede producir un $Q$ con entradas negativas fuera de la diagonal y, por lo tanto, una raíz con entradas ligeramente negativas. Cuando eso ocurre, esas entradas se llevan a $0$ y cada fila se renormaliza para que sume $1$.
+
+\textbf{Identificabilidad.} $F$ depende de $(P,n)$ sólo a través de $P^{2n}$. Para cualquier otro $n'$, una matriz $R$ con $R^{2n'}=P^{2n}$ produce la misma $F$ con $n'$ pasos. Por lo tanto, \textbf{con una sola comparación el tiempo no es identificable}: sólo lo es la ``distancia'' $P^{2n}$. Para asignar tiempo absoluto hay que calibrar, es decir, fijar $P$ con divergencias de edad conocida, y luego estimar $n$ para otras especies. Esto justifica formalmente la calibración y la validación dejando una especie fuera.
+
+\subsection*{3.7. Identidad esperada, estimador del tiempo y horizonte del reloj}
+
+Para $m\ge0$ definimos la \textbf{identidad esperada}
+
+\[p(m):=\sum_i\pi_i\,(P^m)_{i,i}=\operatorname{tr}(\Pi P^m).\]
+
+Por la Proposición 1, si las dos ramas suman $m=n_1+n_2$ pasos, $p(m)=\mathbb P(X=Y)$ es la probabilidad de que un sitio tenga la misma base en ambas especies. La definición se extiende a $m\ge0$ real mediante $\lambda_k^m=e^{m\log\lambda_k}$, que tiene sentido porque $\lambda_k>0$.
+
+\textbf{Proposición 4.} \textit{Si $P$ es irreducible, reversible respecto de $\pi$ y satisface (H6), entonces}
+
+\[p(m)=\sum_{k=1}^4 w_k\,\lambda_k^m,\qquad w_k:=\sum_i\pi_iW_{i,k}^2\ge0,\qquad w_1=\sum_i\pi_i^2=:p_\infty,\qquad\sum_k w_k=1.\]
+
+\textit{En consecuencia:}
+
+\begin{itemize}
+\item \textit{(a) $p(0)=1$, y $p$ es estrictamente decreciente y convexa en $[0,\infty)$;}
+\item \textit{(b) $0<p(m)-p_\infty\le(1-p_\infty)\,\lambda_2^{\,m}$; en particular, $p(m)\to p_\infty$;}
+\item \textit{(c) $p$ es una biyección continua de $[0,\infty)$ sobre $(p_\infty,1]$.}
+\end{itemize}
+
+\textit{Demostración.} Por el Lema 3, $(P^m)_{i,i}=\sum_k\lambda_k^mW_{i,k}^2$. Multiplicando por $\pi_i$ y sumando en $i$ se obtiene la fórmula. Además $W_{i,1}=\sqrt{\pi_i}$, de donde $w_1=\sum_i\pi_i^2$, y $\sum_kw_k=\sum_i\pi_i\sum_kW_{i,k}^2=\sum_i\pi_i=1$, porque las filas de $W$ tienen norma 1. Por la Proposición 3, $\lambda_k\in(0,1)$ para $k\ge2$. Por el Lema 1(c), $\pi_i>0$ para todo $i$, así que $\pi$ no es degenerada y $\sum_{k\ge2}w_k=1-p_\infty>0$.
+
+(a) $p(0)=\sum_kw_k=1$. Además $p'(m)=\sum_{k\ge2}w_k\lambda_k^m\log\lambda_k<0$ y $p''(m)=\sum_{k\ge2}w_k\lambda_k^m(\log\lambda_k)^2>0$.
+
+(b) $p(m)-p_\infty=\sum_{k\ge2}w_k\lambda_k^m$, que es positivo y está acotado por $\lambda_2^m\sum_{k\ge2}w_k$.
+
+(c) Se sigue de (a), (b) y la continuidad de $p$. $\blacksquare$
+
+\textbf{Interpretación.} $p_\infty$ es la probabilidad de que dos bases elegidas \textbf{independientemente} según $\pi$ coincidan. La Proposición 4(b) es la saturación, ahora cuantificada: la identidad entre dos especies decae hacia la identidad entre dos secuencias ``aleatorias'' a velocidad geométrica $\lambda_2$, la misma del Corolario 2.
+
+\textbf{Ejemplo (Jukes–Cantor en tiempo discreto).} Sea $P_{i,j}=\alpha$ para $i\ne j$ y $P_{i,i}=1-3\alpha$, con $0<\alpha<1/6$ para que valga (H6). Entonces $\pi$ es uniforme, los valores propios son $1$ y $1-4\alpha$ (este último triple), y $p(m)=\tfrac14+\tfrac34(1-4\alpha)^m$. Si $\hat q$ es la proporción observada de sitios distintos, igualando $p(\hat m)=1-\hat q$ y despejando se obtiene $\hat m=\log(1-\tfrac43\hat q)/\log(1-4\alpha)$. El número esperado de sustituciones por sitio es $3\alpha\hat m$, y con $\log(1-4\alpha)\approx-4\alpha$ para $\alpha$ pequeño queda $3\alpha\hat m\approx-\tfrac34\log(1-\tfrac43\hat q)$. Es exactamente la distancia de Jukes y Cantor (1969). El modelo general contiene así el clásico como caso particular.
+
+\textbf{Estimador del tiempo.} Con $P$ calibrada, sea $(X_s,Y_s)$ el par de bases en el sitio $s$ y $\hat p=\tfrac1L\sum_{s=1}^LI_{\{X_s=Y_s\}}=\operatorname{tr}(N)/L$ la proporción de sitios idénticos. Definimos
+
+\[\hat m=p^{-1}(\hat p)\quad\text{si }\hat p\in(p_\infty,1],\qquad \hat n=\hat m/2,\qquad \hat t=\hat n\,\Delta t.\]
+
+Si $\hat p\le p_\infty$, las secuencias están \textbf{saturadas} y el tiempo no se puede estimar.
+
+\textbf{Proposición 5 (consistencia).} \textit{Bajo (H1)–(H6), con $n_1=n_2=n$ y $m=2n$, para todo $\varepsilon>0$ se tiene $\mathbb P(\lvert\hat m-m\rvert\ge\varepsilon)\to0$ cuando $L\to\infty$.}
+
+\textit{Demostración.} Por (H5) y la Proposición 1, los indicadores $I_{\{X_s=Y_s\}}$ son i.i.d. Bernoulli de parámetro $p(m)$. Por la Ley de los Grandes Números (Teorema 1.2), $\hat p\to p(m)$ en probabilidad. Como $p(m)>p_\infty$, la probabilidad de que $\hat p\le p_\infty$ tiende a $0$. En $(p_\infty,1]$ la función $p^{-1}$ es continua (Proposición 4(c)). Por lo tanto, dado $\varepsilon>0$, existe $\delta>0$ tal que $\lvert\hat p-p(m)\rvert<\delta$ implica $\lvert\hat m-m\rvert<\varepsilon$. $\blacksquare$
+
+\textbf{Horizonte del reloj.} Como $\operatorname{Var}(\hat p)=p(1-p)/L$, el método delta da la aproximación
+
+\[\operatorname{Var}(\hat m)\approx\frac{p(m)\,(1-p(m))}{L\,p'(m)^2}.\]
+
+Por la Proposición 4, $\lvert p'(m)\rvert\le(1-p_\infty)\,\lvert\log\lambda_4\rvert\,\lambda_2^{\,m}$, mientras que $p(m)(1-p(m))\to p_\infty(1-p_\infty)>0$. Luego el error estándar de $\hat m$ crece \textbf{al menos exponencialmente}, como $\lambda_2^{-m}$. Para una longitud de alineamiento $L$ dada existe un tiempo más allá del cual el reloj deja de ser informativo; cuantificarlo con nuestros datos es uno de los objetivos del trabajo.
+
+\textbf{Estimador de máxima verosimilitud.} $\hat p$ sólo usa la diagonal de $N$. Bajo (H5), la información completa está en la log-verosimilitud
+
+\[\ell(n)=\sum_{i,j}N_{i,j}\log\big(\pi_i\,(P^{2n})_{i,j}\big),\]
+
+y el estimador de máxima verosimilitud del número de pasos es $\hat n=\arg\max_{n}\ell(n)$.
+
+\subsection*{3.8. Simulación de la cadena}
+
+Siguiendo el capítulo 3, una \textbf{función de iniciación válida} para una distribución $\mu$ es $\psi_\mu:[0,1]\to S$, con $\psi_\mu(x)=s_i$ si $x\in\big[\sum_{l<i}\mu_l,\sum_{l\le i}\mu_l\big)$. Una \textbf{función de actualización válida} para $P$ es $\phi:S\times[0,1]\to S$, con $\phi(s_i,x)=s_j$ si $x\in\big[\sum_{l<j}P_{i,l},\sum_{l\le j}P_{i,l}\big)$. En ambos casos, el último intervalo se toma cerrado en $1$. Si $U_0,U_1,\dots$ son i.i.d. uniformes en $[0,1]$, entonces $X_0=\psi_\mu(U_0)$, $X_{k+1}=\phi(X_k,U_{k+1})$ es una cadena de Markov con distribución inicial $\mu$ y matriz $P$ (Häggström, ecuaciones (17)–(21)).
+
+\textbf{Simulación de un sitio en dos especies.} Sean $U_0,U_1,\dots,U_{n_1},U'_1,\dots,U'_{n_2}$ i.i.d. uniformes. Definimos:
+
+\[Z=\psi_\pi(U_0),\qquad X^{(1)}_0=X^{(2)}_0=Z,\qquad X^{(1)}_k=\phi(X^{(1)}_{k-1},U_k),\qquad X^{(2)}_k=\phi(X^{(2)}_{k-1},U'_k).\]
+
+Como los dos linajes usan números aleatorios distintos e independientes, (H1)–(H3) se cumplen por construcción. Repitiendo el procedimiento con números independientes para cada uno de los $L$ sitios se obtiene (H5). Si $P$ es reversible, la Proposición 1 garantiza que el alineamiento simulado tiene la distribución conjunta $\Pi P^{n_1+n_2}$.
+
+Como sólo interesan los extremos de las ramas, es equivalente, y mucho más rápido, simular $X^{(1)}_{n_1}=\phi_{n_1}(Z,U_1)$ con una función de actualización válida $\phi_{n_1}$ para la matriz estocástica $P^{n_1}$. La simulación se usará para: (i) verificar empíricamente la Proposición 1; (ii) estudiar el sesgo y la varianza de $\hat m$ en función del tiempo verdadero, contrastando con la aproximación del método delta; y (iii) estimar el horizonte del reloj.
+
+\subsection*{3.9. Supuestos del modelo y lo que dice la literatura}
+
+El modelo descansa en supuestos que la literatura ha examinado críticamente. Los resumimos aquí, indicando la hipótesis de la sección 3.1 a la que corresponde cada uno. Los contrastamos con nuestros datos en las secciones 4 y 5, en la medida en que lo permiten las comparaciones por pares (sección 3.4).
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X}
+\toprule
+Supuesto & Evidencia en la literatura \\
+\midrule
+\textbf{Propiedad de Markov} en la base observada (H1) & Se cumple en el modelo estándar (Tavaré, 1986; Rodríguez et al., 1990). Bajo el modelo covarión, en que un sitio alterna entre estados ``activo'' e ``inactivo'', la base sola deja de ser markoviana, aunque el par (base, estado) sí lo es en un espacio de estados ampliado (Tuffley y Steel, 1998). \\
+\textbf{Homogeneidad temporal} (H1) & Verbyla et al. (2013) encuentran pocas violaciones (alineamientos no ``embeddables''), concentradas en la tercera posición del codón y en divergencias profundas. Ho et al. (2005) muestran que las tasas estimadas dependen de la escala temporal de la calibración. \\
+\textbf{Igual tasa en todos los sitios} (H5) & Las tasas varían entre sitios (Yang, 1994). Una mezcla de cadenas con velocidades distintas no es, en general, de la forma $P^n$ para una única $P$. \\
+\textbf{Estacionariedad y reversibilidad} (H3, H4) & Se violan con frecuencia; en el linaje humano, por la desaminación de los dinucleótidos CpG (Squartini y Arndt, 2008). Las pruebas de simetría por pares (Bowker, 1948; Ababneh et al., 2006) detectan diferencias de proceso entre los dos linajes, que es como suelen manifestarse estas violaciones; no contrastan (H3) ni (H4) si ambos linajes siguen el mismo proceso (sección 3.4). Para el caso no estacionario existen las distancias de Barry y Hartigan (1987) y LogDet (Lockhart et al., 1994). \\
+\textbf{Independencia entre sitios} (H5) & Hay dependencia del contexto, sobre todo en los CpG, y efectos entre codones (Siepel y Haussler, 2004). \\
+\textbf{Saturación} (Prop. 4) & La proporción de transiciones disminuye con la distancia (Brown et al., 1982). La caída de la razón transiciones/transversiones con el tiempo es una medida de la saturación (Duchêne et al., 2015). \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\section*{4. Metodología e implementación computacional}
+
+\subsection*{4.1. Conjunto de datos}
+
+Se usan secuencias homólogas de 6 primates con tiempos de divergencia desde el humano bien documentados en el registro fósil y en TimeTree:
+
+\begin{itemize}
+\item Humano (\textit{Homo sapiens})
+\item Chimpancé (\textit{Pan troglodytes}, $\sim$6–7 Ma)
+\item Gorila (\textit{Gorilla gorilla}, $\sim$8–9 Ma)
+\item Orangután (\textit{Pongo abelii}, $\sim$13–15 Ma)
+\item Gibón (\textit{Nomascus leucogenys}, $\sim$17–20 Ma)
+\item Macaco (\textit{Macaca mulatta}, $\sim$25–29 Ma)
+\end{itemize}
+
+El análisis se hace con \textbf{dos conjuntos de datos}:
+
+\begin{enumerate}
+\item \textbf{Gen MT-CYB} (citocromo \textit{b}): alineamiento de $L=1{.}141$ pb. Es el análisis original del trabajo.
+\item \textbf{Genoma mitocondrial completo}: alineamiento de 15.845 posiciones. Se descarta la única columna con una base ambigua (N en el humano), así que quedan $L=15{.}844$ pb, unas 14 veces más sitios que el gen.
+\end{enumerate}
+
+El gen es una sola región codificante con una función bien definida. La mitocondria completa, en cambio, reúne regiones con restricciones evolutivas muy distintas, por lo que en principio contiene \textbf{más} heterogeneidad de tasas entre sitios. Repetir el procedimiento con ambos conjuntos permite separar dos fuentes de error: la de \textbf{muestreo}, que debería disminuir aproximadamente como $1/\sqrt{L}$, y la de \textbf{especificación del modelo} (violaciones de (H1) y (H5)), que no depende de $L$.
+
+Todos los cálculos se hacen en Python con NumPy (Harris et al., 2020) y SciPy (Virtanen et al., 2020).
+
+\subsection*{4.2. Procedimiento}
+
+La metodología consta de seis pasos. Los pasos 1 a 5 se aplican por separado a cada conjunto de datos.
+
+\begin{enumerate}
+\item \textbf{Conteo de cambios.} Se aísla el gen MT-CYB de cada especie ($L=1{.}141$ pb) y, en una segunda etapa, el genoma mitocondrial completo ($L=15{.}844$ pb). Tomando al humano como referencia, para cada especie $e$ se construye la matriz de conteos $N^{(e)}$, donde $N^{(e)}_{i,j}$ es el número de sitios con la base $s_i$ en el humano y la base $s_j$ en la especie $e$, en el orden $A,T,C,G$. Sobre cada $N^{(e)}$ se aplica la prueba de simetría de Bowker (sección 3.4), que contrasta que ambos linajes evolucionen con el mismo proceso (H1).
+\item \textbf{Suavizado de Laplace.} Si $N^{(e)}$ tiene alguna entrada igual a cero, se suma $1$ a \textbf{todas} sus entradas. Así, todas las entradas de $\hat D$ son positivas, condición necesaria para que $\hat D=e^{Q}$ con $Q$ el generador de una cadena irreducible (sección 3.6). Esto no garantiza por sí solo que la raíz del paso 4 sea estocástica ni irreducible: se comprueba numéricamente en las secciones 4.4 y 4.5.
+\item \textbf{Matriz de transición en $m$ pasos.} Normalizando cada fila, $\hat D_{i,j}=N_{i,j}/\sum_l N_{i,l}$ estima $\mathbb P(Y=s_j\mid X=s_i)=(P^{2n})_{i,j}$ (Corolario 1). El tiempo de divergencia $t$ de cada especie con el humano se conoce a priori (TimeTree), así que también se conoce el número de pasos: $n=t/\Delta t$ en cada rama y $m=2n$ en total.
+\item \textbf{Matriz de transición a un paso.} Se extrae la raíz $m$-ésima $\hat P=\exp\!\big(\tfrac1m\log\hat D\big)$ (sección 3.6). Si aparecen entradas negativas (problema de inmersión), se llevan a $0$ y se renormaliza cada fila. Las cinco estimaciones se promedian en una matriz consenso, de la cual se verifica que sea estocástica, irreducible y aperiódica, y se calcula su distribución estacionaria $\pi$.
+\item \textbf{Simulación.} Con las funciones de iniciación $\psi$ y de actualización $\phi$ (sección 3.8) y la matriz consenso, se simula la evolución de la secuencia desde el ancestro común más antiguo (la separación humano–macaco, hace 27 Ma) hasta \textit{Homo sapiens}. Luego se comprueba si las frecuencias simuladas se parecen a las observadas.
+\item \textbf{Contraste gen vs. mitocondria completa.} Se compara la precisión de los conteos y de las probabilidades estimadas con ambos conjuntos (error estándar de $\hat D$ y bootstrap de $\hat P$), las propiedades de la matriz consenso y el ajuste de la simulación.
+\end{enumerate}
+
+\textbf{Paso temporal.} Tomamos $\Delta t = 0{,}1\text{ Ma}$ (100.000 años). Así, un tiempo de divergencia de $t$ millones de años corresponde a $n = t / \Delta t$ pasos enteros por rama (por ejemplo, $6\text{ Ma} \to n = 60$ pasos), y las probabilidades de cambio por paso son pequeñas, lo que garantiza (H6). Dos especies que se separaron hace $n$ pasos acumulan $n$ pasos en cada rama. Si $P$ es reversible, por el Corolario 1,
+
+\[\mathbb{P}(Y = s_j \mid X = s_i) = (P^{2n})_{i,j},\]
+
+y la comparación entre ambas equivale a una sola cadena de $m=2n$ pasos. Como la matriz estimada es sólo aproximadamente reversible, las simulaciones generan explícitamente las dos ramas desde el ancestro común (secciones 4.6 y 4.9).
+
+\subsection*{4.3. Lectura del alineamiento, conteo de cambios y prueba de simetría}
+
+Se leen ambos alineamientos y se construyen las matrices $N^{(e)}$ (filas: base en el humano; columnas: base en la otra especie). Para cada especie se muestran lado a lado las matrices del gen y las de la mitocondria completa.
+
+\begin{table}[tbp]\centering\small
+\caption*{\textbf{Matrices de conteos $N^{(e)}$}, por especie comparada con el humano}
+\begin{tabular}{l rrrr @{\qquad} rrrr}
+\toprule
+ & \multicolumn{4}{c}{MT-CYB} & \multicolumn{4}{c}{Mitocondria completa} \\
+ & A & T & C & G & A & T & C & G \\
+\midrule
+\multicolumn{9}{l}{\textit{Chimpancé (6,5 Ma)}} \\
+A & 307 & 0 & 2 & 17 & 4.706 & 21 & 23 & 156 \\
+T & 2 & 241 & 44 & 0 & 16 & 3.523 & 381 & 5 \\
+C & 2 & 45 & 344 & 0 & 27 & 471 & 4.422 & 5 \\
+G & 19 & 0 & 1 & 117 & 215 & 3 & 5 & 1.865 \\
+\midrule
+\multicolumn{9}{l}{\textit{Gorila (8,5 Ma)}} \\
+A & 304 & 4 & 5 & 13 & 4.595 & 43 & 49 & 219 \\
+T & 3 & 238 & 46 & 0 & 31 & 3.414 & 476 & 4 \\
+C & 5 & 44 & 341 & 1 & 60 & 524 & 4.332 & 9 \\
+G & 20 & 0 & 1 & 116 & 223 & 6 & 11 & 1.848 \\
+\midrule
+\multicolumn{9}{l}{\textit{Orangután (14 Ma)}} \\
+A & 290 & 8 & 12 & 16 & 4.387 & 91 & 138 & 290 \\
+T & 6 & 232 & 48 & 1 & 62 & 3.146 & 707 & 10 \\
+C & 16 & 42 & 333 & 0 & 147 & 493 & 4.271 & 14 \\
+G & 24 & 0 & 1 & 112 & 261 & 12 & 30 & 1.785 \\
+\midrule
+\multicolumn{9}{l}{\textit{Gibón (18,5 Ma)}} \\
+A & 284 & 2 & 14 & 26 & 4.339 & 76 & 168 & 323 \\
+T & 10 & 225 & 50 & 2 & 109 & 3.114 & 690 & 12 \\
+C & 20 & 51 & 316 & 4 & 198 & 592 & 4.100 & 35 \\
+G & 15 & 1 & 1 & 120 & 261 & 19 & 28 & 1.780 \\
+\midrule
+\multicolumn{9}{l}{\textit{Macaco (27 Ma)}} \\
+A & 271 & 11 & 26 & 18 & 4.186 & 143 & 270 & 307 \\
+T & 7 & 220 & 56 & 4 & 163 & 3.006 & 732 & 24 \\
+C & 25 & 53 & 305 & 8 & 326 & 770 & 3.762 & 67 \\
+G & 29 & 3 & 1 & 104 & 370 & 24 & 50 & 1.644 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Prueba de simetría de Bowker.} Por la Observación de la sección 3.4, bajo (H1) y (H2) y con ramas iguales, la matriz conjunta $F=(P^n)^\top\operatorname{diag}(\mu)\,P^n$ es simétrica, sea $P$ reversible o no y cualquiera que sea la distribución $\mu$ del ancestro. La prueba de Bowker (1948) contrasta $H_0:F_{i,j}=F_{j,i}$ para todo $i<j$ con el estadístico
+
+\[X^2=\sum_{i<j}\frac{(N_{i,j}-N_{j,i})^2}{N_{i,j}+N_{j,i}},\]
+
+que bajo $H_0$ tiene distribución aproximadamente $\chi^2$, con tantos grados de libertad como pares $i<j$ con $N_{i,j}+N_{j,i}>0$ (como máximo 6).
+
+\begin{itemize}
+\item La prueba se aplica a los conteos \textbf{originales}, antes del suavizado de Laplace. Las pseudo-observaciones no son datos, y sumar 1 a ambas celdas de un par sólo diluiría la diferencia.
+\item Como se hacen 10 pruebas (5 especies × 2 conjuntos de datos), además del valor $p$ se indica si se rechaza con la corrección de Bonferroni, $\alpha=0{,}05/10=0{,}005$.
+\item La aproximación $\chi^2$ es poco fiable cuando un par tiene muy pocos casos. Por eso se informa también el menor $N_{i,j}+N_{j,i}$ entre los pares usados.
+\end{itemize}
+
+\subsection*{4.4. Suavizado de Laplace, matrices en $m$ pasos y matriz a un paso}
+
+Para cada especie se aplica el suavizado (sólo si hay ceros), se obtiene $\hat D\approx P^{m}$ con $m=2t/\Delta t$, y se extrae la raíz $m$-ésima. Se hace para los dos conjuntos de datos, y se muestran lado a lado las matrices a un paso y la matriz consenso de cada conjunto.
+
+\textbf{Diagnóstico de cada raíz.} Recortar las entradas negativas y renormalizar garantiza $P_{i,j}\ge0$ y $\sum_jP_{i,j}=1$, pero \textbf{no} garantiza que la matriz usada cumpla $P^m=\hat D$. Por eso, para cada raíz se registran:
+
+\begin{itemize}
+\item la mayor parte imaginaria de $\exp(\tfrac1m\log\hat D)$ que se descarta al tomar la parte real. Si supera $10^{-10}$, la raíz se marca como problemática en lugar de aceptarse en silencio;
+\item el número de entradas menores que $-10^{-12}$ (recortadas);
+\item el error de reconstrucción $\max_{i,j}\lvert(P^m)_{i,j}-\hat D_{i,j}\rvert$ de la matriz finalmente usada.
+\end{itemize}
+
+Una raíz es \textbf{exacta} si no hubo que recortar nada; en ese caso, el error de reconstrucción es sólo de redondeo. Si hubo recorte, es una \textbf{aproximación} a una raíz, y su error de reconstrucción mide cuánto se aleja de los datos. Las tolerancias $10^{-10}$ y $10^{-12}$ son convenciones numéricas, no requisitos teóricos.
+
+\begin{table}[tbp]\centering\small
+\caption*{\textbf{Matrices de transición a un paso $\hat P$} (1 paso $=0{,}1$ Ma), por especie de calibración, y matriz consenso}
+\begin{tabular}{l rrrr @{\qquad} rrrr}
+\toprule
+ & \multicolumn{4}{c}{MT-CYB} & \multicolumn{4}{c}{Mitocondria completa} \\
+ & A & T & C & G & A & T & C & G \\
+\midrule
+\multicolumn{9}{l}{\textit{Chimpancé (6,5 Ma)}} \\
+A & 0,999432 & 0,000020 & 0,000072 & 0,000475 & 0,999665 & 0,000033 & 0,000037 & 0,000264 \\
+T & 0,000083 & 0,998485 & 0,001405 & 0,000027 & 0,000031 & 0,999125 & 0,000834 & 0,000010 \\
+C & 0,000058 & 0,001058 & 0,998865 & 0,000019 & 0,000043 & 0,000822 & 0,999127 & 0,000007 \\
+G & 0,001236 & 0,000056 & 0,000117 & 0,998592 & 0,000856 & 0,000009 & 0,000018 & 0,999117 \\
+\midrule
+\multicolumn{9}{l}{\textit{Gorila (8,5 Ma)}} \\
+A & 0,999512 & 0,000094 & 0,000109 & 0,000285 & 0,999598 & 0,000053 & 0,000060 & 0,000289 \\
+T & 0,000082 & 0,998764 & 0,001134 & 0,000019 & 0,000046 & 0,999130 & 0,000819 & 0,000005 \\
+C & 0,000092 & 0,000800 & 0,999077 & 0,000032 & 0,000076 & 0,000719 & 0,999196 & 0,000010 \\
+G & 0,001001 & 0,000036 & 0,000085 & 0,998878 & 0,000691 & 0,000014 & 0,000030 & 0,999265 \\
+\midrule
+\multicolumn{9}{l}{\textit{Orangután (14 Ma)}} \\
+A & 0,999524 & 0,000106 & 0,000152 & 0,000219 & 0,999581 & 0,000071 & 0,000105 & 0,000242 \\
+T & 0,000082 & 0,999156 & 0,000735 & 0,000027 & 0,000053 & 0,999162 & 0,000777 & 0,000008 \\
+C & 0,000173 & 0,000474 & 0,999350 & 0,000004 & 0,000118 & 0,000431 & 0,999444 & 0,000007 \\
+G & 0,000755 & 0,000017 & 0,000043 & 0,999186 & 0,000511 & 0,000016 & 0,000050 & 0,999423 \\
+\midrule
+\multicolumn{9}{l}{\textit{Gibón (18,5 Ma)}} \\
+A & 0,999608 & 0,000008 & 0,000137 & 0,000247 & 0,999651 & 0,000042 & 0,000103 & 0,000205 \\
+T & 0,000096 & 0,999293 & 0,000596 & 0,000015 & 0,000076 & 0,999330 & 0,000589 & 0,000005 \\
+C & 0,000156 & 0,000448 & 0,999372 & 0,000024 & 0,000120 & 0,000403 & 0,999459 & 0,000018 \\
+G & 0,000339 & 0,000022 & 0,000012 & 0,999626 & 0,000389 & 0,000024 & 0,000033 & 0,999554 \\
+\midrule
+\multicolumn{9}{l}{\textit{Macaco (27 Ma)}} \\
+A & 0,999634 & 0,000062 & 0,000177 & 0,000127 & 0,999685 & 0,000054 & 0,000119 & 0,000141 \\
+T & 0,000035 & 0,999465 & 0,000473 & 0,000027 & 0,000078 & 0,999458 & 0,000457 & 0,000008 \\
+C & 0,000139 & 0,000327 & 0,999492 & 0,000042 & 0,000142 & 0,000383 & 0,999449 & 0,000026 \\
+G & 0,000496 & 0,000045 & 0,000000 & 0,999459 & 0,000401 & 0,000016 & 0,000042 & 0,999541 \\
+\midrule
+\multicolumn{9}{l}{\textit{Consenso}} \\
+A & 0,999542 & 0,000058 & 0,000130 & 0,000271 & 0,999636 & 0,000051 & 0,000085 & 0,000228 \\
+T & 0,000076 & 0,999032 & 0,000869 & 0,000023 & 0,000057 & 0,999241 & 0,000695 & 0,000007 \\
+C & 0,000124 & 0,000621 & 0,999231 & 0,000024 & 0,000100 & 0,000551 & 0,999335 & 0,000014 \\
+G & 0,000765 & 0,000035 & 0,000051 & 0,999148 & 0,000570 & 0,000016 & 0,000035 & 0,999380 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection*{4.5. Propiedades de la matriz consenso: estacionariedad, distribución límite y reversibilidad}
+
+Primero verificamos las hipótesis de los Teoremas 5.1–5.3: la matriz consenso es estocástica, irreducible (Lema 1(b)) y aperiódica por (H6) (Lema 1(a)). Luego comprobamos tres cosas:
+
+\begin{enumerate}
+\item \textbf{Distribución estacionaria} (Definición 5.1). Calculamos $\pi$ como el vector propio izquierdo de $P$ asociado al valor propio $1$ y verificamos que $\pi P=\pi$ y que $\pi>0$ (Lema 1(c)). Por el Teorema 5.3, es la única.
+\item \textbf{Distribución límite} (Teorema 5.2). Verificamos que $P^k(i,\cdot)\to\pi$ para \textbf{toda} base inicial $i$, calculando $\max_i d_{TV}\big(P^k(i,\cdot),\pi\big)$ para $k$ creciente. La velocidad la fija el segundo valor propio en módulo, $\lvert\lambda_2\rvert$: la escala $\tau=-1/\log\lvert\lambda_2\rvert$ es el tiempo en que la memoria de la base ancestral decae en un factor $e$ (sección 3.5).
+\item \textbf{Reversibilidad} (Definición 6.1). Comprobamos el balance detallado $\pi_iP_{i,j}=\pi_jP_{j,i}$ con la asimetría relativa $\lvert\pi_iP_{i,j}-\pi_jP_{j,i}\rvert/(\pi_iP_{i,j}+\pi_jP_{j,i})$, que vale $0$ si el balance es exacto y $1$ si el flujo va en un solo sentido. De forma equivalente, comparamos $P$ con la cadena invertida $\tilde P=\Pi^{-1}P^\top\Pi$ (sección 3.3).
+\end{enumerate}
+
+Por último, comparamos $\pi$ con la composición de bases de cada especie. Bajo (H3) deberían coincidir, pero la comparación no permite contrastar (H3) (sección 5.1). Todo se repite para la matriz consenso de cada conjunto de datos.
+
+\subsection*{4.6. Simulación desde el ancestro común más antiguo hasta \textit{Homo sapiens}}
+
+Siguiendo la sección 3.8, el ancestro común $Z$ (hace 27 Ma) se genera sitio a sitio con la función de iniciación $\psi_\pi$, y cada paso de $0{,}1$ Ma se simula con la función de actualización $\phi$ de la matriz consenso. El linaje humano avanza desde $Z$ hasta hoy (270 pasos). En el tiempo de divergencia de cada especie se separa una rama que evoluciona de forma independiente (H2) hasta el presente: macaco a 27 Ma, gibón a 18,5, orangután a 14, gorila a 8,5 y chimpancé a 6,5. Así se respeta el árbol de los primates.
+
+Se repite la simulación $R$ veces y, para cada especie, se compara con lo observado:
+
+\begin{itemize}
+\item la identidad con el humano, $\operatorname{tr}(N)/L$, observada frente a la \textbf{media} de las réplicas y a su \textbf{intervalo predictivo del 95\%};
+\item la matriz de frecuencias condicionales, mediante la mayor distancia de variación total entre filas, $\max_i d_{TV}\big(\hat D^{\text{obs}}(i,\cdot),\hat D^{\text{sim}}(i,\cdot)\big)$;
+\item la composición de bases del humano.
+\end{itemize}
+
+\textbf{Dos intervalos distintos.} Sean $\hat p_1,\dots,\hat p_R$ las identidades de las réplicas, $\bar p_R$ su media y $s_R$ su desviación estándar (con denominador $R-1$).
+
+\begin{itemize}
+\item El \textbf{intervalo predictivo del 95\%} está formado por los percentiles 2,5 y 97,5 de las réplicas. Describe dónde caería la identidad de un \textbf{nuevo} alineamiento generado por el modelo con la matriz calibrada fija. Es el que sirve para juzgar si una identidad observada es compatible con el modelo.
+\item El \textbf{intervalo de confianza del 95\% para la media}, $\bar p_R\pm1{,}96\,\mathrm{EE}_{\mathrm{MC}}$ con $\mathrm{EE}_{\mathrm{MC}}=s_R/\sqrt R$ (error estándar Monte Carlo), mide la precisión con que $\bar p_R$ aproxima la identidad esperada del modelo. Aumentar $R$ lo reduce; la variabilidad del modelo, $s_R$, no cambia. Es aproximado: supone réplicas independientes y $R$ suficientemente grande.
+\end{itemize}
+
+\textbf{Validación del algoritmo.} Que la simulación no coincida con los datos no implica un error de programación. Por eso se separan dos preguntas:
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{l>{\raggedright\arraybackslash}X}
+\toprule
+Comparación & Pregunta \\
+\midrule
+Simulado frente a teórico & ¿El algoritmo implementa correctamente el modelo? \\
+Teórico frente a observado & ¿El modelo representa adecuadamente los datos? \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Para la primera, se usa la distribución conjunta exacta de las bases del humano y de la especie $e$. Ambas descienden por ramas independientes de $n=t/\Delta t$ pasos de un ancestro estacionario, así que, por la primera fórmula de la Proposición 1 (que no requiere reversibilidad),
+
+\[F_n=(P^n)^\top\,\Pi\,P^n .\]
+
+Se compara $F_n$ con la frecuencia conjunta simulada, acumulada sobre las $R$ réplicas, mediante $d_{TV}(F^{\mathrm{sim}},F_n)=\tfrac12\sum_{i,j}\lvert F^{\mathrm{sim}}_{i,j}-(F_n)_{i,j}\rvert$. También se compara la identidad teórica $\operatorname{tr}(F_n)$ con la simulada, en unidades de $\mathrm{EE}_{\mathrm{MC}}$.
+
+Con el gen se usan $R=200$ réplicas. Con la mitocondria completa se usan $R=20$: cada réplica es unas 14 veces más costosa y, al tener más sitios, mucho menos variable.
+
+\subsection*{4.7. Contraste de precisión: gen MT-CYB vs. mitocondria completa}
+
+Para cada especie y cada conjunto de datos se calcula:
+
+\begin{itemize}
+\item \textbf{Conteos:} número de sitios, número de diferencias con el humano y número de celdas con cero en $N$, que son las que obligan a usar Laplace.
+\item \textbf{Precisión de $\hat D\approx P^{m}$:} cada fila de $N$ es una muestra multinomial, así que el error estándar de $\hat D_{i,j}$ es $\sqrt{\hat D_{i,j}(1-\hat D_{i,j})/n_i}$, con $n_i=\sum_jN_{i,j}$. Se reporta la mediana del error estándar \textbf{relativo} (dividido por $\hat D_{i,j}$) sobre las 12 probabilidades de cambio $i\ne j$.
+\item \textbf{Precisión de la matriz a un paso $\hat P$:} como $\hat P$ es una función no lineal de $\hat D$ (raíz $m$-ésima), se estima su variabilidad por \textbf{bootstrap paramétrico} (Efron, 1979). Se remuestrea cada fila de $N$ como $\text{Multinomial}\big(n_i,\hat D(i,\cdot)\big)$, se repite todo el procedimiento (Laplace si hay ceros, raíz $m$-ésima, recorte) y se calcula el coeficiente de variación de cada $\hat P_{i,j}$, $i\ne j$, sobre $B=200$ réplicas.
+\begin{itemize}
+\item \textbf{Distribución generadora.} Se usa la misma matriz $\hat D$ de la sección 4.4, con Laplace si hay ceros. Si se generara con las frecuencias crudas $N_{i,j}/n_i$, una transición con conteo cero nunca podría aparecer en las réplicas, y su incertidumbre quedaría subestimada. Por ejemplo, la fila $(100,5,0,0)$ genera con $(101,6,1,1)/109$ en lugar de $(100,5,0,0)/105$. La versión original, sin suavizado, se conserva como \textbf{análisis de sensibilidad}. Las semillas son 7 (original) y 8 (modificado). El suavizado es una hipótesis adicional: no garantiza ausencia de sesgo.
+\item \textbf{CV bien definido.} El CV de una entrada es $\operatorname{DE}/\text{media}$ sobre las réplicas (con denominador $B-1$); queda sin definir, en lugar de dividir por cero, si la media es $0$. Se reporta cuántas de las 12 transiciones tienen CV definido y la DE absoluta mediana. Para comparar ambos conjuntos de datos, las medianas se calculan sobre las transiciones con CV definido \textbf{en los dos}.
+\item \textbf{Diagnóstico de las raíces en las réplicas:} porcentaje de réplicas con raíz recortada, mayor parte imaginaria y mayor error de reconstrucción (sección 4.4).
+\end{itemize}
+\item \textbf{Tasa de sustitución por linaje} implícita en cada matriz a un paso, $\sum_i\pi_i(1-P_{i,i})/\Delta t$, en sustituciones por sitio por Ma.
+\end{itemize}
+
+Si las diferencias entre especies fueran sólo ruido de muestreo, al pasar del gen a la mitocondria el coeficiente de variación debería bajar en un factor cercano a $\sqrt{15{.}844/1{.}141}\approx3{,}7$, y las tasas estimadas con las distintas especies deberían coincidir.
+
+\subsection*{4.8. Estimación de los tiempos de divergencia}
+
+Con una matriz $P$ calibrada y su distribución estacionaria $\pi$, el tiempo de divergencia de una especie se estima de dos maneras (sección 3.7):
+
+\begin{itemize}
+\item \textbf{Por identidad:} se calcula la identidad observada $\hat p=\operatorname{tr}(N)/L$ y se despeja $\hat m=p^{-1}(\hat p)$ de la identidad esperada $p(m)=\sum_i\pi_i(P^m)_{i,i}$, con lo que $\hat t=\hat m\,\Delta t/2$. Para evaluar $p(m)$ con $m$ real se usa la descomposición $P=V\Lambda V^{-1}$, que da $p(m)=\sum_kc_k\lambda_k^m$ con $c_k=\sum_i\pi_iV_{i,k}(V^{-1})_{k,i}$. Como $p$ es decreciente, $p^{-1}$ se calcula por bisección. Si $\hat p\le p_\infty$, la secuencia está saturada y no hay estimación.
+\item \textbf{Por máxima verosimilitud:} se usa la matriz de conteos completa, 
+\[\hat n=\arg\max_n\sum_{i,j}N_{i,j}\log(P^{2n})_{i,j}\]
+ con $n\le 3000$ pasos (300 Ma).
+\end{itemize}
+
+Se reportan tres versiones:
+
+\begin{enumerate}
+\item Identidad con $P$ calibrada con las cinco especies (dentro de la muestra).
+\item Identidad \textbf{dejando una especie fuera}: $P$ se calibra con las otras cuatro y se estima el tiempo de la que quedó fuera, que no participó en la calibración. Es la validación honesta del reloj.
+\item Máxima verosimilitud, también dejando una especie fuera.
+\end{enumerate}
+
+Para cada estimación que deja una especie fuera se reporta también su \textbf{desviación estándar de muestreo} por el método delta (sección 3.7). Se calcula con la \textbf{misma} matriz de calibración $P_{-e}$ usada para estimar y se evalúa en el tiempo estimado $\hat t$; es la que se usa en las barras de la Figura 3.
+
+\textbf{Verificación de las hipótesis.} Los estimadores usan $\log\lambda_k$ y $\lambda_k^m$ con $m$ real, y la bisección necesita que $p$ sea monótona. Que la cadena sea estocástica, irreducible y aperiódica no garantiza nada de eso: una cadena así puede tener valores propios negativos o complejos. Por eso, antes de usar cada una de las 12 matrices de calibración (la consenso y las cinco ``dejando una fuera'', en cada conjunto de datos), se comprueba:
+
+\begin{itemize}
+\item que sea estocástica, irreducible y aperiódica;
+\item que sus valores propios sean reales y \textbf{positivos}, y que la matriz de vectores propios esté bien condicionada ($\operatorname{cond}(V)\le10^{10}$). Si no, el cálculo se detiene con un error;
+\item que $p(m)$ sea estrictamente decreciente. Como $p(m)=\sum_kc_k\lambda_k^m$ con $\lambda_1=1$ y $\lambda_k\in(0,1)$ para $k\ge2$, se tiene $p'(m)=\sum_{k\ge2}c_k\lambda_k^m\log\lambda_k<0$ para todo $m$ si $c_k\ge0$ para $k\ge2$. Se verifica esta condición exacta, en vez de evaluar $p'$ en una grilla, porque para $m$ grande $\lambda_k^m\approx0$ y el redondeo produce falsos fallos.
+\end{itemize}
+
+Además, se informa la asimetría máxima del balance detallado: el estimador usa $p(m)=\operatorname{tr}(\Pi P^m)$, que supone reversibilidad, y la matriz estimada sólo la cumple aproximadamente.
+
+\textbf{Tiempo estimado: datos reales frente a la simulación.} Con las réplicas de la sección 4.6 se aplica el mismo estimador por identidad a cada alineamiento simulado. Como la simulación usa la matriz consenso como verdadera, el estimador se calibra con esa misma matriz. Para cada especie se reportan la media de $\hat t$ sobre las réplicas y su intervalo predictivo del 95\% (percentiles 2,5 y 97,5), y se comparan con el $\hat t$ de los datos reales calibrado con la misma matriz. Si el modelo fuera correcto, el $\hat t$ real debería caer dentro de ese intervalo.
+
+\subsection*{4.9. Sesgo, varianza y horizonte del estimador}
+
+Para separar el error de \textbf{muestreo} del error de \textbf{modelo}, se simula un mundo en el que el modelo es exactamente cierto. La matriz consenso de cada conjunto de datos se toma como verdadera, y para cada tiempo verdadero $t$ de una grilla entre 1 y 800 Ma se generan $R=500$ alineamientos de $L$ sitios, con $L$ igual al del gen o al de la mitocondria. Para cada sitio, el ancestro común $Z\sim\pi$ se genera con $\psi_\pi$, y las \textbf{dos especies actuales} se generan por separado desde $Z$, con números aleatorios independientes y la función de actualización $\phi_n$ de $P^n$, $n=t/\Delta t$ (sección 3.8). Una sola cadena de $2n$ pasos sería equivalente sólo si $P$ fuera exactamente reversible (Corolario 1(2)); como la matriz estimada lo es sólo aproximadamente, se simulan las dos ramas.
+
+El estimador, en cambio, sigue usando $p(2n)=\operatorname{tr}(\Pi P^{2n})$, mientras que la identidad exacta de dos ramas es $\operatorname{tr}\big((P^n)^\top\Pi P^n\big)$. Se reporta la mayor diferencia entre ambas sobre la grilla.
+
+En cada alineamiento se estima $\hat t$ por identidad y se calculan:
+
+\begin{itemize}
+\item el \textbf{sesgo}, $\mathbb E[\hat t]-t$;
+\item la \textbf{desviación estándar} de $\hat t$, que se compara con la del método delta, $\operatorname{DE}(\hat t)\approx\frac{\Delta t}{2}\,\frac{\sqrt{p(m)(1-p(m))/L}}{\lvert p'(m)\rvert}$ (sección 3.7);
+\item la \textbf{desviación estándar relativa al tiempo verdadero}, $\mathrm{DER}=\operatorname{DE}(\hat t)/t$, y el \textbf{coeficiente de variación} convencional, $\mathrm{CV}=\operatorname{DE}(\hat t)/\mathbb E[\hat t]$. Ambos coinciden aproximadamente sólo cuando el sesgo es pequeño;
+\item el porcentaje de réplicas saturadas, sin estimación.
+\end{itemize}
+
+La media, el sesgo, la DE, la DER y el CV se calculan sobre las réplicas \textbf{con estimación} ($\hat t$ finito). Cuando hay réplicas saturadas, son estadísticas condicionales.
+
+El \textbf{horizonte del reloj} se define como el mayor tiempo con $\mathrm{DER}\le10\%$ según el método delta. Es una propiedad del modelo con la matriz consenso fija, no una validación biológica.
+
+\section*{5. Resultados}
+
+Todos los resultados se presentan para los dos conjuntos de datos: el gen MT-CYB ($L=1{.}141$ pb) y el genoma mitocondrial completo ($L=15{.}844$ pb). En cada apartado se indica qué se esperaba y si se obtuvo.
+
+\subsection*{5.1. La distribución estacionaria: ¿por qué no es $1/4$?}
+
+\textbf{Lo esperado.} Los modelos más simples (Jukes y Cantor, 1969; Kimura, 1980) predicen que, en el equilibrio, las cuatro bases son equiprobables: $\pi=(\tfrac14,\tfrac14,\tfrac14,\tfrac14)$.
+
+\textbf{Lo obtenido.} No es así. Con ambos conjuntos, $\pi$ asigna $\approx0{,}32$ a $A$, entre $0{,}30$ y $0{,}33$ a $C$, $\approx0{,}24$ a $T$ y sólo $\approx0{,}12$–$0{,}13$ a $G$. La distancia de variación total a la uniforme es $0{,}15$ con el gen y $0{,}13$ con la mitocondria (Figura 1).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\textwidth]{fig/figura1.png}
+\caption{Distribución estacionaria $\pi$ de la matriz consenso (barras) frente a la uniforme $1/4$ (línea discontinua) y a la composición observada, media de las 6 especies (rombos).}
+\end{figure}
+
+\textbf{Tesis: $\pi\neq\tfrac14$ es lo correcto, porque el proceso mutacional del ADN mitocondrial no es simétrico.} Se apoya en tres observaciones y tiene una salvedad:
+
+\begin{enumerate}
+\item \textbf{Matemáticamente, $1/4$ sólo se obtiene si $P$ es doblemente estocástica} (Observación de la sección 3.2), y nuestra $P$ no lo es. El cociente entre el flujo que entra y el que sale de cada base es $\approx2$ para $A$, $1{,}2$–$1{,}4$ para $C$, $0{,}74$–$0{,}81$ para $T$ y sólo $0{,}37$–$0{,}40$ para $G$. Partiendo de una composición uniforme, la $G$ recibiría menos de la mitad de lo que pierde, y la cadena se desplaza hasta el equilibrio pobre en $G$ que se observa.
+\item \textbf{No es un artefacto de la estimación.} La propia composición observada está tan lejos de $1/4$ como $\pi$: $d_{TV}\approx0{,}12$–$0{,}13$, con $G\approx0{,}11$–$0{,}14$ en las seis especies. Una prueba $\chi^2$ de la composición humana contra $1/4$ la rechaza con valores $p$ de $10^{-26}$ (gen) y $10^{-291}$ (mitocondria). Ésta es la evidencia empírica directa. Que $\pi$ se parezca a la composición observada ($d_{TV}=0{,}034$ con el gen y $0{,}011$ con la mitocondria completa) no añade evidencia independiente ni respalda (H3): con comparaciones por pares, la distribución estacionaria de la matriz estimada queda cerca de la composición cualquiera que sea la distribución del ancestro (véase «Composición», más abajo).
+\item \textbf{El sesgo tiene un mecanismo conocido.} Durante la replicación del ADN mitocondrial, la cadena pesada (H) permanece largo tiempo como hebra simple, expuesta a la desaminación espontánea de $A$ (que pasa a leerse como $G$) y de $C$ (que pasa a $T$). En la secuencia que se publica habitualmente, la de la cadena ligera (L), esos cambios aparecen como $T\to C$ y $G\to A$. Es la \textbf{presión mutacional direccional asimétrica} descrita por Reyes et al. (1998).
+\item \textbf{Salvedad: la matriz estimada no mide la dirección de las mutaciones.} En la matriz consenso, $P(G\to A)$ es $2{,}5$–$2{,}8$ veces $P(A\to G)$, y $P(T\to C)$ es $1{,}3$–$1{,}4$ veces $P(C\to T)$, en el sentido que predice el mecanismo anterior. Pero estos cocientes no son una evidencia independiente de él, por dos razones. Primero, al comparar dos especies actuales no se sabe cuál de las dos bases es la ancestral: $N_{G,A}$ cuenta los sitios con $G$ en el humano y $A$ en la otra especie, no las mutaciones $G\to A$. Segundo, en una cadena reversible el balance detallado obliga a que $P(G\to A)/P(A\to G)=\pi_A/\pi_G$ y $P(T\to C)/P(C\to T)=\pi_C/\pi_T$; en efecto, $\pi_A/\pi_G$ y $\pi_C/\pi_T$ valen $2{,}7$ y $1{,}40$ con el gen y $2{,}5$ y $1{,}24$ con la mitocondria. Los cocientes de la matriz repiten, por lo tanto, la información de la composición. Lo que los datos muestran es una cadena L con más $A$ que $G$ y más $C$ que $T$, que es la composición que predice el mecanismo y la de la Figura 1. Para medir la dirección de las mutaciones habría que orientar las sustituciones con un grupo externo o con secuencias ancestrales reconstruidas.
+\end{enumerate}
+
+\textbf{Conclusión del apartado:} el resultado \textit{no} coincide con el $1/4$ de los modelos simétricos, y no debía coincidir. El $1/4$ es una propiedad de esos modelos, no de la biología. Que la composición sea no uniforme, y que lo sea en el sentido que predice el mecanismo de replicación, es coherente con la biología conocida del ADN mitocondrial; no es una validación independiente del modelo ni de (H3). Por la misma razón, Jukes–Cantor no es un modelo adecuado para el ADN mitocondrial de primates, y sí lo son modelos con frecuencias de equilibrio libres, como HKY (Hasegawa et al., 1985) o el modelo general reversible (Tavaré, 1986).
+
+\textbf{Otras propiedades de la matriz consenso.}
+
+En ambos conjuntos, la matriz consenso $P$ (1 paso $=0{,}1$ Ma) es estocástica, irreducible y aperiódica, así que se aplican los Teoremas 5.1–5.3.
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}Xl}
+\toprule
+ & MT-CYB & Mitocondria completa \\
+\midrule
+$\pi=(A,T,C,G)$ & $(0{,}324;\,0{,}232;\,0{,}325;\,0{,}119)$ & $(0{,}323;\,0{,}245;\,0{,}304;\,0{,}128)$ \\
+$\max\lvert\pi P-\pi\rvert$ & $\sim10^{-16}$ & $\sim10^{-16}$ \\
+$\lvert\lambda_2\rvert$ y $\tau=-1/\log\lvert\lambda_2\rvert$ & $0{,}99972$; $\approx352$ Ma & $0{,}99980$; $\approx505$ Ma \\
+$\max_i d_{TV}\big(P^{270}(i,\cdot),\pi\big)$ (27 Ma) & $0{,}68$ & $0{,}72$ \\
+Asimetría máxima del balance detallado (consenso) & $0{,}13$ ($T\leftrightarrow G$, $C\leftrightarrow G$) & $0{,}08$ ($A\leftrightarrow T$) \\
+Asimetría en las transiciones $A\leftrightarrow G$ / $C\leftrightarrow T$ & $0{,}017$ / $0{,}000$ & $0{,}004$ / $0{,}008$ \\
+Asimetría máxima por especie & $0{,}21$ a $1{,}00$ & $0{,}14$ a $0{,}61$ \\
+Base $A$: $\pi_A$ frente a la composición observada & $0{,}32$ vs. $\approx0{,}29$ & $0{,}32$ vs. $\approx0{,}31$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Estacionariedad.} En ambos casos $\pi P=\pi$ hasta el error de redondeo, y $\pi$ es la única distribución estacionaria.
+\item \textbf{Distribución límite.} Las filas de $P^k$ convergen a $\pi$ (Teorema 5.2), pero muy lentamente: a 27 Ma la distancia a $\pi$ sigue siendo $0{,}68$–$0{,}72$. En la escala de tiempo de los primates, la cadena está lejos del equilibrio: la base ancestral sigue siendo informativa y el reloj funciona.
+\item \textbf{Reversibilidad.} La cadena es aproximadamente reversible en ambos casos. El balance detallado se cumple casi exactamente para las transiciones, que son la mayoría de los cambios. Con la mitocondria completa, la asimetría máxima baja de $0{,}13$ a $0{,}08$, y la de las matrices por especie, de hasta $1{,}00$ a hasta $0{,}61$. Esto es consistente con que buena parte de la irreversibilidad observada en el gen sea ruido de estimación en las transversiones raras. Que la matriz estimada sea casi reversible justifica usar con ella las fórmulas de la sección 3.7, pero no contrasta la reversibilidad del proceso (H4): con comparaciones por pares, la matriz estimada sería casi reversible aunque $P$ no lo fuera (Observación de la sección 3.4).
+\item \textbf{Hipótesis de los estimadores} (sección 4.8). Las 12 matrices de calibración (la consenso y las cinco que dejan una especie fuera, en cada conjunto) son estocásticas, irreducibles y aperiódicas. Sus valores propios son reales y positivos ($\lambda_{\min}$ entre $0{,}9982$ y $0{,}9988$), la descomposición espectral está bien condicionada ($\operatorname{cond}(V)\le1{,}71$) y todos los pesos $c_k$ ($k\ge2$) son positivos (mínimo $0{,}16$), de modo que $p(m)$ es estrictamente decreciente y el estimador por identidad está bien definido.
+\item \textbf{Composición.} Con el gen, $\pi$ se aleja de la composición observada ($A$: $0{,}32$ frente a $\approx0{,}29$). Con la mitocondria completa, $\pi$ queda mucho más cerca de la composición de las seis especies (diferencias de a lo más $0{,}02$). Esta comparación no contrasta (H3) (Observación de la sección 3.4). Sean $c^{\mathrm{hum}}$ y $c^{(e)}$ las composiciones del humano y de la especie $e$, como vectores fila, y $\hat D$ la matriz de frecuencias por fila, sin suavizar. Entonces $c^{\mathrm{hum}}\hat D=c^{(e)}$ exactamente, y la distribución estacionaria $\hat\pi$ de $\hat D$, que es también la de su raíz cuando ésta es exacta, cumple $(c^{\mathrm{hum}}-\hat\pi)(I-\hat D)=c^{\mathrm{hum}}-c^{(e)}$. Es decir, $\hat\pi$ coincide con la composición del humano si y sólo si las dos especies tienen la misma composición, lo que bajo (H1) y (H2) ocurre en promedio para cualquier distribución del ancestro. Además, como $\hat D$ está cerca de la identidad, una diferencia pequeña entre las dos composiciones produce una diferencia mayor entre $\hat\pi$ y la composición. La distancia entre $\pi$ y la composición observada refleja, por lo tanto, la asimetría de los conteos, debida al ruido de muestreo o a diferencias entre linajes (sección 5.6), y no el estado del ancestro. Con más sitios el ruido disminuye y $\pi$ se acerca a la composición.
+\end{itemize}
+
+\subsection*{5.2. El reloj molecular: simulación frente a datos observados}
+
+\textbf{Lo esperado.} Si el modelo fuera correcto, la identidad observada con cada especie debería caer dentro del \textbf{intervalo predictivo del 95\%} de la simulación (sección 4.6) y cerca de la curva esperada.
+
+\textbf{Primero: ¿la simulación implementa bien el modelo?} Sí. La frecuencia conjunta simulada y la teórica $F_n=(P^n)^\top\Pi P^n$ difieren en $d_{TV}=0{,}002$–$0{,}004$ en las diez combinaciones de especie y conjunto de datos. La identidad simulada media difiere de la teórica en menos de 2 errores estándar Monte Carlo en nueve de los diez casos. La excepción es el macaco con la mitocondria completa ($3{,}1$ EE). Con sólo $R=20$ réplicas el propio EE se estima con poca precisión, y su $d_{TV}$ ($0{,}002$) es tan pequeño como el de los demás. Por lo tanto, las discrepancias que siguen no se deben a errores de implementación.
+
+\textbf{Lo obtenido.} En la Figura 2, los puntos observados cruzan la curva esperada: están por debajo de ella en las especies cercanas y por encima en las lejanas. La curva del gen cae más rápido que la de la mitocondria, porque el gen tiene una tasa promedio mayor.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\textwidth]{fig/figura2.png}
+\caption{Identidad con el humano en función del tiempo de divergencia: curva esperada del modelo $p(2t/\Delta t)$, intervalos predictivos del 95\,\% de la simulación e identidades observadas, para el gen MT-CYB y la mitocondria completa.}
+\end{figure}
+
+\textbf{Gen MT-CYB} ($R=200$ réplicas):
+
+\begin{center}\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllll}
+\toprule
+Especie & $t$ (Ma) & Identidad observada & Media simulada (± EE Monte Carlo) & Intervalo predictivo 95\% \\
+\midrule
+Chimpancé & 6,5 & 0,8843 & 0,9142 (±0,0006) & [0,8975; 0,9291] \\
+Gorila & 8,5 & 0,8755 & 0,8899 (±0,0007) & [0,8711; 0,9089] \\
+Orangután & 14,0 & 0,8475 & 0,8303 (±0,0008) & [0,8089; 0,8484] \\
+Gibón & 18,5 & 0,8282 & 0,7884 (±0,0008) & [0,7651; 0,8108] \\
+Macaco & 27,0 & 0,7888 & 0,7200 (±0,0009) & [0,6959; 0,7511] \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\end{center}
+
+\textbf{Mitocondria completa} ($R=20$ réplicas):
+
+\begin{center}\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllll}
+\toprule
+Especie & $t$ (Ma) & Identidad observada & Media simulada (± EE Monte Carlo) & Intervalo predictivo 95\% \\
+\midrule
+Chimpancé & 6,5 & 0,916 & 0,929 (±0,0003) & [0,927; 0,932] \\
+Gorila & 8,5 & 0,896 & 0,909 (±0,0005) & [0,904; 0,912] \\
+Orangután & 14,0 & 0,858 & 0,860 (±0,0005) & [0,857; 0,865] \\
+Gibón & 18,5 & 0,842 & 0,821 (±0,0008) & [0,817; 0,829] \\
+Macaco & 27,0 & 0,795 & 0,762 (±0,0006) & [0,759; 0,767] \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\end{center}
+
+Los errores estándar Monte Carlo son de 3 a 9 diezmilésimas: las medias simuladas están determinadas con mucha más precisión que la distancia que las separa de los datos. Los intervalos predictivos, en cambio, describen la variabilidad de un nuevo alineamiento bajo el modelo con la matriz fija; no incluyen la incertidumbre de la estimación de esa matriz.
+
+Con el gen, las identidades observadas sólo caen dentro del intervalo predictivo en el gorila y el orangután. Para las especies cercanas, el modelo predice \textbf{menos} cambios de los observados (la identidad simulada es mayor que la observada); para las lejanas, predice \textbf{más}.
+
+Con la mitocondria completa, las discrepancias son menores en magnitud: la distancia máxima entre las matrices condicionales observada y simulada baja de $0{,}03$–$0{,}13$ a $0{,}02$–$0{,}07$. Pero los intervalos predictivos son mucho más estrechos, y \textbf{el mismo patrón} aparece con mayor nitidez: sólo el orangután, en el centro del rango temporal, queda dentro del intervalo.
+
+\textbf{Una explicación plausible.} La tasa por paso estimada con cada especie \textbf{baja a medida que la divergencia es más antigua}: la entrada $A\to G$ de la matriz a un paso del gen pasa de $0{,}00048$ en el chimpancé a $0{,}00013$ en el macaco. Al promediarlas en una sola matriz consenso, se obtiene una tasa intermedia que sobreestima los cambios en las divergencias profundas y los subestima en las recientes. Este patrón es el que se espera de la saturación y de la heterogeneidad de tasas entre sitios descritas en la tabla de la sección 3.9 (Ho et al., 2005), es decir, de una violación de (H5): si los sitios rápidos, como las terceras posiciones del codón, se saturan pronto mientras los lentos siguen cambiando, la divergencia observada crece más despacio que lo que predice una única cadena homogénea. Esta explicación es consistente con los resultados, pero no se contrastó directamente en este trabajo; para hacerlo habría que estimar tasas separadas por clase de sitios. Otras fuentes posibles son errores en los tiempos de calibración o diferencias de tasa entre linajes.
+
+\subsection*{5.3. Estimación de los tiempos de divergencia}
+
+\textbf{Lo esperado.} Si el reloj fuera exacto, los tiempos estimados dejando cada especie fuera deberían caer sobre la recta $\hat t=t$, con desviaciones del orden del error de muestreo.
+
+\textbf{Lo obtenido} (Figura 3):
+
+\begin{center}\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{llllll}
+\toprule
+Especie & $t$ real (Ma) & $\hat t$ gen & error gen & $\hat t$ mitocondria & error mitocondria \\
+\midrule
+Chimpancé & 6,5 & 10,1 & $+56\%$ & 8,2 & $+26\%$ \\
+Gorila & 8,5 & 10,3 & $+21\%$ & 10,4 & $+22\%$ \\
+Orangután & 14,0 & 12,1 & $-13\%$ & 14,2 & $+2\%$ \\
+Gibón & 18,5 & 13,3 & $-28\%$ & 15,4 & $-17\%$ \\
+Macaco & 27,0 & 17,1 & $-37\%$ & 20,9 & $-23\%$ \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\end{center}
+
+(estimador por identidad, dejando la especie fuera; el de máxima verosimilitud da valores casi iguales).
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.6\textwidth]{fig/figura3.png}
+\caption{Tiempos estimados dejando cada especie fuera frente a los tiempos de TimeTree, por identidad ($\pm1{,}96$ DE de muestreo) y por máxima verosimilitud. La línea discontinua es $\hat t=t$.}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{No coincide con lo esperado.} Las estimaciones están \textbf{comprimidas hacia el centro}: los tiempos recientes se sobreestiman y los antiguos se subestiman. Es la consecuencia directa de la caída de la tasa estimada con el tiempo de calibración (sección 5.5). Al estimar el chimpancé, la matriz se calibra con especies más lejanas y ``lentas'', y hace falta más tiempo para explicar las diferencias observadas; con el macaco ocurre lo contrario.
+\item \textbf{La mitocondria completa reduce el error}, pero no lo elimina: el error relativo absoluto medio baja de $31\%$ (gen) a $18\%$ (mitocondria). El mejor caso es el orangután, en el centro del rango de calibración.
+\item \textbf{El error no se explica por el muestreo de sitios.} Las barras de la Figura 3 son $\pm1{,}96$ desviaciones estándar por el método delta, calculadas con la misma matriz que dejó fuera a cada especie y evaluadas en el tiempo estimado: $0{,}9$–$1{,}3$ Ma con el gen y $0{,}2$–$0{,}4$ Ma con la mitocondria. Sólo alcanzan la recta $\hat t=t$ en 2 de los 10 casos, los del orangután en ambos conjuntos; con el gen, la barra del gorila se queda a $0{,}005$ Ma de alcanzarla. Estas barras no incluyen la incertidumbre de la matriz de calibración.
+\item \textbf{Máxima verosimilitud no corrige el problema.} Usa toda la matriz $N$ y no sólo la diagonal, pero da resultados casi idénticos. Esto sugiere que la limitación está en la especificación y calibración del modelo más que en la elección del estimador.
+\end{itemize}
+
+\textbf{Tiempo real frente a tiempo simulado.} La Figura 4 compara, para cada especie, el tiempo de TimeTree con el $\hat t$ de los datos reales (calibrando con la matriz consenso y dejando la especie fuera) y con la distribución de $\hat t$ en las réplicas de la sección 4.6 (media e intervalo predictivo del 95\%). Con la mitocondria hay sólo $R=20$ réplicas, así que los percentiles del intervalo son aproximados.
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\textwidth]{fig/figura4.png}
+\caption{Tiempo de divergencia estimado frente al tiempo de TimeTree: datos reales calibrando con la matriz consenso (círculos) y dejando la especie fuera (cuadrados), y media e intervalo predictivo del 95\,\% de $\hat t$ en las réplicas simuladas (barras grises), para (a) el gen MT-CYB y (b) la mitocondria completa.}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{En el mundo simulado, el estimador recupera el tiempo verdadero.} La media de $\hat t$ difiere del $t$ real en menos de $0{,}1$ Ma con el gen y en menos de $0{,}3$ Ma con la mitocondria. El estimador no tiene sesgo apreciable cuando el modelo es cierto, como también muestra la sección 5.4.
+\item \textbf{Los datos reales caen fuera de lo que el modelo predice.} El $\hat t$ real calibrado con la consenso queda dentro del intervalo predictivo sólo en 2 de 5 especies con el gen (gorila y, en el borde, orangután) y en 1 de 5 con la mitocondria (orangután). Las desviaciones tienen siempre el mismo signo: sobreestimación en las especies cercanas y subestimación en las lejanas, la misma compresión de la Figura 3. Los puntos de color quedan por encima de la banda gris en las especies cercanas y por debajo en las lejanas.
+\item \textbf{Con más sitios, la discrepancia es más clara, no menor.} Con la mitocondria el intervalo predictivo es unas cuatro veces más angosto, de modo que diferencias que con el gen eran compatibles con el muestreo dejan de serlo. Esto confirma que el error de las estimaciones reales es de \textbf{modelo} (tasa no constante entre sitios o en el tiempo) y no de \textbf{muestreo}.
+\end{itemize}
+
+\subsection*{5.4. Sesgo, varianza y horizonte del reloj}
+
+\textbf{Lo esperado.} Si el modelo es correcto, el estimador por identidad debería ser aproximadamente insesgado. Su desviación estándar debería coincidir con la del método delta y crecer exponencialmente a tiempos largos (Proposición 4(b)).
+
+\textbf{Lo obtenido} (Figura 5). En la simulación, la matriz consenso de cada conjunto se toma como verdadera y las dos especies se generan por ramas independientes desde el ancestro. El estimador usa la fórmula reversible $\operatorname{tr}(\Pi P^{2n})$, que difiere de la identidad exacta de dos ramas en a lo más $4\cdot10^{-4}$ (gen) y $3\cdot10^{-5}$ (mitocondria) en la grilla de tiempos. Bajo este modelo generador, el comportamiento \textbf{coincide con lo esperado en tiempos cortos e intermedios y se degrada cerca de la saturación}:
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\textwidth]{fig/figura5.png}
+\caption{(a) Desviación estándar de $\hat t$ en función del tiempo verdadero: simulación (puntos) y método delta (líneas). (b) Desviación estándar relativa al tiempo verdadero (DER) y horizonte del reloj (DER $\le 10$\,\%) para el gen MT-CYB y la mitocondria completa.}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Sesgo.} Es reducido en las escalas evaluadas. Con el gen es menor que el $1\%$ de $t$ entre 3 y 100 Ma; es del $2{,}8\%$ a 1 Ma, donde hay muy pocas diferencias que contar, y del $1{,}4\%$ a 200 Ma. Con la mitocondria es menor que el $0{,}5\%$ de $t$ hasta 400 Ma.
+\item \textbf{Método delta.} Con el gen, la desviación estándar simulada coincide con la del método delta hasta unos 100 Ma; a 200 Ma la supera en un $7\%$ y a 400 Ma en un $19\%$. Con la mitocondria coincide hasta 400 Ma (diferencia del $4\%$) y la supera en un $23\%$ a 800 Ma. La aproximación delta pierde precisión al acercarse a la saturación.
+\item \textbf{Precisión a escala de primates.} A 27 Ma, la desviación estándar es $1{,}9$ Ma con el gen ($\mathrm{DER}=7{,}0\%$) y $0{,}53$ Ma con la mitocondria ($\mathrm{DER}=2{,}0\%$). El cociente, $\approx3{,}5$, está cerca del $\sqrt{L_{\text{mito}}/L_{\text{gen}}}\approx3{,}7$ esperado. En este rango la DER y el CV convencional prácticamente coinciden, porque el sesgo es pequeño.
+\item \textbf{Forma de U.} La DER es grande a tiempos cortos, porque hay pocas diferencias que contar (con el gen supera el $10\%$ por debajo de unos 6,5 Ma), y vuelve a crecer a tiempos largos por la saturación.
+\item \textbf{Cerca de la saturación las estadísticas son condicionales.} A 400 Ma, el $1{,}6\%$ de los alineamientos simulados del gen ya no admite estimación ($\hat p\le p_\infty$); a 800 Ma, el $47\%$. La media de $\approx599$ Ma a 800 Ma describe sólo las réplicas con estimación, $\mathbb E[\hat t\mid\hat t\text{ finito}]$, y no el comportamiento global del estimador. Ahí la DER ($0{,}19$) y el CV ($0{,}25$) ya no coinciden.
+\item \textbf{Horizonte.} Con el criterio $\mathrm{DER}\le10\%$ del método delta, el horizonte del reloj es de unos \textbf{119 Ma con el gen} y \textbf{788 Ma con la mitocondria}. Corresponde al modelo fijo, con la matriz consenso y la longitud de cada alineamiento; \textbf{no es una validación biológica} de que el reloj funcione hasta esas edades.
+\end{itemize}
+
+\textbf{Contraste con la sección 5.3.} Bajo el modelo generador, la DER de $\hat t$ entre 6,5 y 27 Ma es de $7$–$11\%$ con el gen y de $2$–$3\%$ con la mitocondria. Con los datos reales, validando con una especie fuera, el error relativo es de $13$–$56\%$ y de $2$–$26\%$. Las discrepancias sugieren limitaciones de especificación y calibración del modelo que la variabilidad muestral evaluada no explica por completo.
+
+\subsection*{5.5. Precisión: gen MT-CYB frente a mitocondria completa}
+
+\textbf{Lo esperado.} Con 14 veces más sitios, la incertidumbre de las probabilidades debería bajar en un factor $\approx\sqrt{14}\approx3{,}7$, y las tasas estimadas con distintas especies deberían coincidir si las diferencias entre ellas fueran ruido de muestreo.
+
+\textbf{Lo obtenido} (Figura 6): lo primero se cumple en buena medida; lo segundo, no.
+
+\begin{center}\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllllll}
+\toprule
+Especie & Diferencias (gen / mito) & Celdas con 0 (gen / mito) & ER mediano de $\hat D$ (gen / mito) & CV de $\hat P$, gen (original $\to$ modificado) & CV de $\hat P$, mito (original $\to$ modificado) & Reducción del CV (modificado) \\
+\midrule
+Chimpancé & 132 / 1.328 & 4 / 0 & 0,47 / 0,21 & 0,192 $\to$ 0,508 & 0,221 $\to$ 0,224 & 2,3 \\
+Gorila & 142 / 1.655 & 2 / 0 & 0,44 / 0,15 & 0,321 $\to$ 0,416 & 0,167 $\to$ 0,155 & 2,7 \\
+Orangután & 174 / 2.255 & 2 / 0 & 0,26 / 0,09 & 0,292 $\to$ 0,312 & 0,103 $\to$ 0,114 & 2,8 \\
+Gibón & 196 / 2.511 & 0 / 0 & 0,29 / 0,09 & 0,306 $\to$ 0,302 & 0,096 $\to$ 0,099 & 3,1 \\
+Macaco & 241 / 3.246 & 0 / 0 & 0,26 / 0,07 & 0,310 $\to$ 0,318 & 0,085 $\to$ 0,088 & 3,6 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\end{center}
+
+(CV mediano de las 12 probabilidades de cambio, $B=200$; ``original'': bootstrap generado con $N_{i,j}/n_i$; ``modificado'': generado con la matriz suavizada del informe. En todos los casos las 12 transiciones tienen CV definido, así que las medianas se comparan sobre el mismo conjunto.)
+
+\begin{figure}[H]\centering
+\includegraphics[width=0.9\textwidth]{fig/figura6.png}
+\caption{(a) Coeficiente de variación mediano de las probabilidades de cambio de la matriz a un paso, por especie de calibración (bootstrap original y modificado). (b) Tasa de sustitución por linaje estimada según la especie de calibración; las líneas punteadas son las tasas de la matriz consenso.}
+\end{figure}
+
+\begin{itemize}
+\item \textbf{Conteos.} La mitocondria completa tiene entre 10 y 14 veces más diferencias con el humano y ninguna celda con cero, así que \textbf{no necesita el suavizado de Laplace} en ninguna especie. Tampoco hubo que recortar entradas negativas en sus raíces; con el gen, sí en el macaco (sección 4.4), con un error de reconstrucción $\max\lvert P^m-\hat D\rvert\approx5\cdot10^{-3}$ frente a $\sim10^{-14}$ en las raíces exactas.
+\item \textbf{Probabilidades en $m$ pasos.} El error estándar relativo de las probabilidades de cambio baja en un factor de entre 2,2 y 3,9, cercano a la reducción teórica $\sqrt{15{.}844/1{.}141}\approx3{,}7$.
+\item \textbf{Matriz a un paso: la distribución generadora importa.} Con el bootstrap original, el CV del chimpancé con el gen ($0{,}19$) salía incluso menor que con la mitocondria ($0{,}22$). La razón es que, si una transición tiene conteo cero, el bootstrap original nunca la genera, y Laplace la reemplaza siempre por la misma constante: su incertidumbre queda en cero. Al generar con la matriz suavizada, esas transiciones sí varían, y el CV del gen sube en las tres especies con celdas en cero (chimpancé $0{,}19\to0{,}51$, gorila $0{,}32\to0{,}42$, orangután $0{,}29\to0{,}31$), mientras que en las especies sin ceros y en la mitocondria apenas cambia. Con el bootstrap modificado, la mitocondria es más precisa que el gen \textbf{en las cinco especies}, con reducciones del CV de 2,3 a 3,6. El suavizado es, a su vez, una hipótesis: estos valores dependen de cómo se trata una transición no observada.
+\item \textbf{Raíces en las réplicas.} En el bootstrap, una fracción de las raíces también necesita recorte. Con el gen ocurre en el $74$–$80\%$ de las réplicas del macaco y en el $23{,}5$–$26\%$ de las del gibón, con errores de reconstrucción de hasta $2\cdot10^{-2}$. Con la mitocondria, en a lo más el $10{,}5\%$ de las réplicas (gorila), con errores de reconstrucción menores que $10^{-3}$. Para el gen, parte de la variabilidad bootstrap proviene, por lo tanto, de raíces aproximadas y no exactas.
+\item \textbf{Tasas.} La tasa de sustitución por linaje implícita en cada matriz a un paso baja con el tiempo de divergencia en \textbf{ambos} conjuntos:
+\end{itemize}
+
+\begin{center}\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{lllll}
+\toprule
+Especie & $t$ (Ma) & MT-CYB & Mitocondria completa & Gen / mito \\
+\midrule
+Chimpancé & 6,5 & 0,0107 & 0,0070 & 1,53 \\
+Gorila & 8,5 & 0,0088 & 0,0068 & 1,29 \\
+Orangután & 14,0 & 0,0066 & 0,0058 & 1,13 \\
+Gibón & 18,5 & 0,0054 & 0,0050 & 1,08 \\
+Macaco & 27,0 & 0,0047 & 0,0046 & 1,03 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}\end{center}
+
+(sustituciones por sitio por Ma, por linaje). Con 14 veces más datos, las estimaciones son mucho más precisas, pero la tasa estimada con el chimpancé sigue siendo alrededor de 1,5 veces la estimada con el macaco. \textbf{La caída de la tasa con la profundidad de la divergencia no se explica por el ruido de muestreo}: es un patrón sistemático que persiste aunque se aumente $L$. Además, el gen parece más rápido que el promedio mitocondrial en las divergencias recientes, pero ambos convergen a la misma tasa aparente a los 27 Ma. Sería lo esperable si el gen tuviera una proporción mayor de sitios rápidos, como las terceras posiciones del codón, que se saturan antes; es una hipótesis plausible que este trabajo no contrastó directamente. Una parte menor de esa diferencia se debe al suavizado de Laplace, que con el gen se aplica sólo al chimpancé, al gorila y al orangután: suma 12 pseudo-diferencias a las 132, 142 y 174 observadas e infla la tasa estimada entre un $5\%$ y un $8\%$. Sin suavizado, la tasa del chimpancé con el gen sería $0{,}0099$ en lugar de $0{,}0107$, y el cociente gen/mitocondria, $1{,}42$ en lugar de $1{,}53$. La caída de la tasa con la profundidad no depende del suavizado: aparece también con la mitocondria completa, que no lo necesita.
+
+\subsection*{5.6. Simetría de los conteos: prueba de Bowker}
+
+\textbf{Lo esperado.} Si ambos linajes evolucionan con la misma matriz $P$ y con ramas iguales —(H1) y (H2)—, la matriz de conteos debería ser simétrica salvo por el error de muestreo, $N_{i,j}\approx N_{j,i}$, cualquiera que sea la distribución del ancestro (Observación de la sección 3.4).
+
+\textbf{Lo obtenido:}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{lllll>{\raggedright\arraybackslash}X}
+\toprule
+Especie & $X^2$ (gl), gen & $p$, gen & $X^2$ (gl), mitocondria & $p$, mitocondria & Par con mayor aporte, mitocondria (hum. / esp.) \\
+\midrule
+Chimpancé & 3,12 (5) & 0,68 & 20,39 (6) & 0,0024 & $T\leftrightarrow C$ (381 / 471) \\
+Gorila & 1,67 (5) & 0,89 & 6,00 (6) & 0,42 & $T\leftrightarrow C$ (476 / 524) \\
+Orangután & 4,86 (6) & 0,56 & 51,47 (6) & $2\cdot10^{-9}$ & $T\leftrightarrow C$ (707 / 493) \\
+Gibón & 11,49 (6) & 0,074 & 24,78 (6) & $4\cdot10^{-4}$ & $T\leftrightarrow C$ (690 / 592) \\
+Macaco & 9,15 (6) & 0,17 & 15,86 (6) & 0,015 & $A\leftrightarrow G$ (307 / 370) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Con el gen no se rechaza la simetría} en ninguna especie, ni siquiera sin corregir por comparaciones múltiples. Pero la prueba tiene poca potencia: varios pares tienen 0 o 1 casos, y la aproximación $\chi^2$ no es fiable con conteos tan bajos. Con el chimpancé y el gorila hay incluso un par sin observaciones, de modo que la prueba tiene sólo 5 grados de libertad.
+\item \textbf{Con la mitocondria completa se rechaza} en el chimpancé, el orangután y el gibón con la corrección de Bonferroni ($\alpha=0{,}005$), y también en el macaco al $5\%$ sin corregir. Sólo el gorila es compatible con la simetría.
+\item \textbf{La asimetría está en las transiciones}, no en las transversiones raras. En el orangután, por ejemplo, hay 707 sitios con $T$ en el humano y $C$ en el orangután, frente a 493 al revés: una diferencia del $18\%$ del total del par. Ese par contiene cientos de casos, así que no se trata de ruido de estimación.
+\item \textbf{La dirección no es la misma en todas las especies.} Frente al orangután y al gibón, el humano tiene más $T$ donde la otra especie tiene $C$; frente al chimpancé y al gorila ocurre lo contrario. Eso indica que la composición o el proceso de sustitución cambiaron de forma distinta en distintos linajes, y no que exista un único sesgo propio del linaje humano.
+\end{itemize}
+
+\textbf{Interpretación.} Es la misma situación que en la sección 5.2: con pocos datos el modelo parece adecuado, y con más datos aparecen desviaciones sistemáticas. La prueba de Bowker indica que (H1) se cumple sólo aproximadamente: los linajes no evolucionan exactamente con el mismo proceso. No informa sobre la estacionariedad del ancestro (H3), porque la simetría no depende de ella. En magnitud, las desviaciones son moderadas, y la composición de bases sigue siendo parecida en las seis especies (sección 5.1). Pero su existencia apoya una de las explicaciones alternativas mencionadas en las secciones 5.2 y 5.5: las diferencias entre linajes. Esa explicación es compatible con la heterogeneidad de tasas entre sitios; no la excluye.
+
+\section*{6. Conclusiones}
+
+\subsection*{6.1. Síntesis}
+
+Una cadena de Markov finita y homogénea sobre $\{A,T,C,G\}$ es un modelo matemáticamente coherente para la sustitución de bases. La matriz estimada cumple las hipótesis que exige la teoría, y la simulación reproduce exactamente sus predicciones. Bajo el propio modelo, el estimador del tiempo es casi insesgado y alcanza su precisión teórica. Con datos reales, en cambio, \textbf{el reloj funciona sólo de manera aproximada}: el orden de las divergencias se recupera, pero los tiempos quedan comprimidos hacia el centro del rango de calibración, con un error relativo absoluto medio del $31\%$ con el gen y del $18\%$ con la mitocondria completa (los errores individuales van del $2\%$ al $56\%$), que no se explica por el error de muestreo. Multiplicar los datos por 14 reduce la incertidumbre como predice la teoría, pero no el sesgo sistemático. Por lo tanto, la limitación principal no es la cantidad de datos, sino los supuestos del modelo. El que más probablemente falla es el de que todos los sitios evolucionan a la misma velocidad; según la prueba de Bowker, tampoco se cumple exactamente que todos los linajes sigan el mismo proceso.
+
+A continuación se distingue entre resultados demostrados, evidencia empírica obtenida con los datos, aproximaciones y explicaciones aún no verificadas.
+
+\subsection*{6.2. Conclusiones}
+
+\begin{enumerate}
+\item \textbf{El modelo (resultado demostrado).} La sustitución de bases en un sitio del ADN se formuló como una cadena de Markov finita y homogénea sobre $\{A,T,C,G\}$, con pasos de $\Delta t=0{,}1$ Ma. Si el ancestro es estacionario, la distribución conjunta de las bases en dos especies actuales es $(P^n)^\top\Pi P^n$, simétrica para cualquier $P$. Si además $P$ es reversible, se reduce a $\Pi P^{2n}$ (Proposición 1 y Corolario 1). En el caso reversible, la identidad esperada $p(m)$ decrece estrictamente hacia $p_\infty=\sum_i\pi_i^2$ (Proposición 4), y el estimador por identidad es consistente (Proposición 5). Estos resultados fundamentan tanto el reloj molecular como su límite, la saturación.
+\end{enumerate}
+
+\begin{enumerate}[start=2]
+\item \textbf{El problema de inmersión es real, pero menor en estos datos (evidencia empírica).} En las diez estimaciones (cinco especies, dos conjuntos de datos), la raíz $m$-ésima de la matriz de divergencia tiene parte imaginaria nula. Nueve son raíces estocásticas exactas, con error de reconstrucción $\max\lvert\hat P^m-\hat D\rvert\sim10^{-14}$. La excepción es el macaco con el gen: tiene una entrada negativa que hubo que recortar, y el error de reconstrucción es de $5\cdot10^{-3}$. En las réplicas bootstrap el problema es más frecuente: aparece en el $74$–$80\%$ de las del macaco y en el $23{,}5$–$26\%$ de las del gibón con el gen, frente a un máximo del $10{,}5\%$ con la mitocondria. El problema de inmersión aparece cuando hay pocos datos y divergencias profundas, y al aumentar el tamaño de la muestra casi desaparece.
+\end{enumerate}
+
+\begin{enumerate}[start=3]
+\item \textbf{Propiedades de la cadena estimada (evidencia empírica).} Con ambos conjuntos de datos, la matriz consenso a un paso es estocástica, irreducible y aperiódica. Por los Teoremas 5.1–5.3, tiene una única distribución estacionaria, que además es su distribución límite. Las 12 matrices usadas para estimar tiempos (la consenso y las cinco que dejan una especie fuera, en cada conjunto) satisfacen las hipótesis de los estimadores:
+\begin{itemize}
+\item valores propios reales y positivos ($\lambda_{\min}$ entre $0{,}9982$ y $0{,}9988$);
+\item descomposición espectral bien condicionada ($\operatorname{cond}(V)\le1{,}71$);
+\item pesos $c_k$ positivos (mínimo $0{,}16$), lo que garantiza que $p(m)$ sea estrictamente decreciente.
+\end{itemize}
+\end{enumerate}
+
+   La convergencia al equilibrio es muy lenta: el tiempo característico es de $352$ Ma con el gen y $505$ Ma con la mitocondria. A 27 Ma, la distancia de las filas de $P^{270}$ a $\pi$ sigue siendo de $0{,}68$–$0{,}72$. En la escala de los primates, la base ancestral sigue siendo informativa, y por eso el reloj funciona.
+
+\begin{enumerate}[start=4]
+\item \textbf{La cadena es aproximadamente reversible (evidencia empírica y aproximación cuantificada).} El balance detallado se cumple casi exactamente en las transiciones $A\leftrightarrow G$ y $C\leftrightarrow T$, que son la mayoría de los cambios, con asimetrías $\le0{,}017$. Las desviaciones se concentran en las transversiones raras. Con la mitocondria completa, la asimetría máxima de la matriz consenso baja de $0{,}13$ a $0{,}08$, y la de las matrices por especie, de hasta $1{,}00$ a hasta $0{,}61$. Esto indica que buena parte de la irreversibilidad observada con el gen es ruido de estimación. Las fórmulas que suponen reversibilidad exacta son aproximaciones: en la identidad esperada, la diferencia entre $\operatorname{tr}(\Pi P^{2n})$ y la identidad exacta de dos ramas es de a lo más $4\cdot10^{-4}$ con el gen y $3\cdot10^{-5}$ con la mitocondria, despreciable frente al error de muestreo. Este diagnóstico no mide lo mismo que la prueba de Bowker (punto 8). $\hat D$ es reversible respecto de la composición del humano si y sólo si $N$ es simétrica. Aquí, en cambio, el balance detallado se evalúa respecto de la distribución estacionaria $\pi$ de la propia matriz estimada, que no coincide exactamente con esa composición y absorbe la asimetría de los pares con más casos. Por eso el balance detallado casi se cumple en las transiciones aunque, con la mitocondria completa, los conteos de esas mismas transiciones sean significativamente asimétricos (707 frente a 493 en $T\leftrightarrow C$ con el orangután). En todo caso, la reversibilidad aproximada es una propiedad de la matriz estimada, que justifica el uso de las fórmulas, y no una evidencia de (H4): con comparaciones por pares, la matriz estimada sería casi reversible aunque el proceso no lo fuera (Observación de la sección 3.4).
+\end{enumerate}
+
+\begin{enumerate}[start=5]
+\item \textbf{La distribución estacionaria no es $1/4$, y eso es correcto (evidencia empírica con un mecanismo conocido).} $\pi\approx(0{,}32;\,0{,}24;\,0{,}31;\,0{,}12)$ para $(A,T,C,G)$, a distancia de variación total $0{,}13$–$0{,}15$ de la uniforme. Esto ocurre porque $P$ no es doblemente estocástica. La evidencia empírica es la composición observada, que está igual de lejos de $1/4$ ($d_{TV}\approx0{,}12$–$0{,}13$) y tiene más $A$ que $G$ y más $C$ que $T$, como predice la desaminación de la cadena pesada durante la replicación (Reyes et al., 1998). Los cocientes de la matriz estimada ($P(G\to A)$ es $2{,}5$–$2{,}8$ veces $P(A\to G)$, y $P(T\to C)$ es $1{,}3$–$1{,}4$ veces $P(C\to T)$) no son una evidencia independiente de esa dirección: coinciden con $\pi_A/\pi_G$ y $\pi_C/\pi_T$ por el balance detallado, y una comparación entre dos especies actuales no permite orientar las sustituciones. Tampoco lo es que $\pi$ se parezca a la composición observada ($d_{TV}=0{,}011$ con la mitocondria completa): ocurre para cualquier distribución del ancestro y no contrasta (H3). Que $\pi\neq1/4$ no es un fallo del modelo: muestra que el modelo uniforme de Jukes–Cantor no es adecuado para estos datos.
+\end{enumerate}
+
+\begin{enumerate}[start=6]
+\item \textbf{La simulación implementa correctamente el modelo (verificación).} La distribución conjunta simulada coincide con la teórica $(P^n)^\top\Pi P^n$ ($d_{TV}=0{,}002$–$0{,}004$ en las diez combinaciones). La identidad media simulada difiere de la teórica en menos de 2 errores estándar Monte Carlo en nueve de los diez casos. Los errores Monte Carlo de las medias ($3$–$9\cdot10^{-4}$) son mucho menores que la distancia entre las medias simuladas y los datos. Por lo tanto, las discrepancias entre el modelo y los datos no son errores de implementación. Hay que distinguir dos intervalos: el \textit{intervalo predictivo} describe la variabilidad de un nuevo alineamiento, y el \textit{intervalo de confianza de la media} describe la precisión de la simulación. Sólo el primero sirve para contrastar el modelo con los datos.
+\end{enumerate}
+
+\begin{enumerate}[start=7]
+\item \textbf{El modelo no reproduce los datos observados (evidencia empírica).} Las identidades observadas cruzan la curva esperada: el modelo predice \textbf{menos} cambios de los observados en las especies cercanas y \textbf{más} en las lejanas. Con el gen, sólo el gorila y el orangután caen dentro del intervalo predictivo del 95\%. Con la mitocondria completa, las discrepancias son menores en magnitud, pero los intervalos son más estrechos, y sólo el orangután, en el centro del rango, queda dentro. Al aumentar los datos, el patrón se ve más nítido en vez de desaparecer: no es ruido.
+\end{enumerate}
+
+\begin{enumerate}[start=8]
+\item \textbf{Los conteos no son exactamente simétricos (evidencia empírica).} Con el gen, la prueba de Bowker no rechaza la simetría en ninguna especie, pero tiene poca potencia por los conteos bajos. Con la mitocondria completa la rechaza en tres de las cinco especies con la corrección de Bonferroni (chimpancé, orangután y gibón; $p$ entre $2\cdot10^{-9}$ y $0{,}0024$), y también en el macaco sin corregir. La asimetría se concentra en las transiciones $T\leftrightarrow C$ y $A\leftrightarrow G$, que tienen cientos de casos, y su dirección cambia según la especie. Por lo tanto, (H1) se cumple sólo aproximadamente: los linajes no evolucionan exactamente con el mismo proceso. La simetría no depende de la distribución del ancestro, así que la prueba no informa sobre (H3).
+\end{enumerate}
+
+\begin{enumerate}[start=9]
+\item \textbf{El estimador del tiempo bajo el modelo generador (simulación).} Con la matriz consenso como verdadera y dos ramas independientes desde el ancestro, el estimador por identidad tiene un sesgo reducido en las escalas evaluadas:
+\begin{itemize}
+\item con el gen, menos del $1\%$ de $t$ entre 3 y 100 Ma ($2{,}8\%$ a 1 Ma, donde hay pocas diferencias que contar);
+\item con la mitocondria, menos del $0{,}5\%$ hasta 400 Ma.
+\end{itemize}
+\end{enumerate}
+
+   Su desviación estándar coincide con la del método delta en tiempos cortos e intermedios y la supera cerca de la saturación (un $19\%$ a 400 Ma con el gen y un $23\%$ a 800 Ma con la mitocondria). A 27 Ma la DER es de $7{,}0\%$ con el gen y $2{,}0\%$ con la mitocondria, un cociente de $\approx3{,}5$, cercano al $\sqrt{L_{\text{mito}}/L_{\text{gen}}}\approx3{,}7$ teórico. La DER tiene forma de U: es grande a tiempos cortos (supera el $10\%$ por debajo de unos $6{,}5$ Ma con el gen) y vuelve a crecer por la saturación. Cerca de la saturación, las estadísticas pasan a ser condicionales: a 800 Ma, el $47\%$ de las réplicas del gen no admite estimación, la media de $599$ Ma describe sólo las réplicas con estimación, y la DER ($0{,}19$) y el CV ($0{,}25$) dejan de coincidir. Con el criterio $\mathrm{DER}\le10\%$, el horizonte es de unos \textbf{119 Ma con el gen} y \textbf{788 Ma con la mitocondria completa}. Este horizonte es una propiedad del modelo fijo, no una validación biológica.
+
+\begin{enumerate}[start=10]
+\item \textbf{El reloj con datos reales (evidencia empírica).} Al estimar cada tiempo dejando esa especie fuera de la calibración, los tiempos quedan comprimidos hacia el centro del rango. El chimpancé se sobreestima ($+56\%$ con el gen, $+26\%$ con la mitocondria) y el macaco se subestima ($-37\%$ y $-23\%$). El error relativo absoluto medio es de $31\%$ con el gen y de $18\%$ con la mitocondria completa. La desviación estándar de muestreo, calculada con la misma matriz que dejó fuera a cada especie, es de $0{,}9$–$1{,}3$ Ma con el gen y $0{,}2$–$0{,}4$ Ma con la mitocondria. Las barras de $\pm1{,}96$ desviaciones estándar sólo alcanzan el tiempo real en 2 de los 10 casos (el orangután, en ambos conjuntos). El estimador de máxima verosimilitud, que usa toda la matriz de conteos, da resultados casi idénticos. Estas discrepancias sugieren limitaciones de especificación y calibración del modelo, y no del estimador, que la variabilidad muestral evaluada no explica por completo.
+\end{enumerate}
+
+\begin{enumerate}[start=11]
+\item \textbf{Gen frente a mitocondria completa (evidencia empírica).} Aumentar los datos 14 veces mejora la precisión aproximadamente como $\sqrt{L}$. El error relativo de las probabilidades en $m$ pasos baja entre 2,2 y 3,9 veces. Con el bootstrap generado con la matriz suavizada, el CV de la matriz a un paso baja entre 2,3 y 3,6 veces en las cinco especies. \textbf{Este resultado depende de cómo se genera el bootstrap.} Con el bootstrap original, las transiciones con conteo cero nunca se generaban y Laplace les asignaba siempre la misma constante, así que su incertidumbre quedaba en cero. Por eso el CV del chimpancé con el gen ($0{,}19$) salía menor que con la mitocondria ($0{,}22$). Al generar con la matriz suavizada, ese CV sube a $0{,}51$, y la mitocondria resulta más precisa en todas las especies. La mitocondria completa, además:
+\begin{itemize}
+\item elimina la necesidad del suavizado de Laplace y del recorte de entradas negativas;
+\item reduce la asimetría del balance detallado de la matriz estimada;
+\item acerca $\pi$ a la composición observada, como corresponde a conteos menos ruidosos (punto 5).
+\end{itemize}
+\end{enumerate}
+
+    Pero \textbf{no elimina el patrón sistemático}: la tasa estimada sigue bajando con la profundidad de la calibración, de $0{,}0107$ a $0{,}0047$ sustituciones por sitio por Ma con el gen y de $0{,}0070$ a $0{,}0046$ con la mitocondria. Más datos reducen el error de muestreo, que disminuye como $1/\sqrt L$, pero no el de especificación, que no depende de $L$.
+
+\begin{enumerate}[start=12]
+\item \textbf{Una explicación plausible, aún no contrastada.} La caída de la tasa con la profundidad es lo que produciría una violación de (H5): si los sitios rápidos, como las terceras posiciones del codón o las regiones no codificantes, se saturan antes que los lentos, la divergencia observada crece más despacio de lo que predice una única cadena homogénea, y la tasa aparente cae con el tiempo (Ho et al., 2005). Es consistente con que el gen parezca más rápido que el promedio mitocondrial en las divergencias recientes y que ambos converjan a la misma tasa aparente a 27 Ma. La heterogeneidad de tasas entre sitios es una explicación plausible, pero requiere un contraste directo. También podrían contribuir errores en los tiempos de calibración o diferencias entre linajes, que la prueba de Bowker sí detecta (punto 8).
+\end{enumerate}
+
+\section*{Referencias}
+\begin{list}{}{\leftmargin=1.2cm\itemindent=-1.2cm\itemsep=4pt}
+\item Ababneh, F., Jermiin, L. S., Ma, C., \& Robinson, J. (2006). Matched-pairs tests of homogeneity with applications to homologous nucleotide sequences. \textit{Bioinformatics}, \textit{22}(10), 1225–1231. \url{https://doi.org/10.1093/bioinformatics/btl064}
+\item Barry, D., \& Hartigan, J. A. (1987). Asynchronous distance between homologous DNA sequences. \textit{Biometrics}, \textit{43}(2), 261–276.
+\item Bowker, A. H. (1948). A test for symmetry in contingency tables. \textit{Journal of the American Statistical Association}, \textit{43}(244), 572–574. \url{https://doi.org/10.1080/01621459.1948.10483284}
+\item Brown, W. M., George, M., Jr., \& Wilson, A. C. (1979). Rapid evolution of animal mitochondrial DNA. \textit{Proceedings of the National Academy of Sciences of the USA}, \textit{76}(4), 1967–1971. \url{https://doi.org/10.1073/pnas.76.4.1967}
+\item Brown, W. M., Prager, E. M., Wang, A., \& Wilson, A. C. (1982). Mitochondrial DNA sequences of primates: Tempo and mode of evolution. \textit{Journal of Molecular Evolution}, \textit{18}(4), 225–239. \url{https://doi.org/10.1007/BF01734101}
+\item Dayhoff, M. O., Schwartz, R. M., \& Orcutt, B. C. (1978). A model of evolutionary change in proteins. En M. O. Dayhoff (Ed.), \textit{Atlas of Protein Sequence and Structure} (Vol. 5, Supl. 3, pp. 345–352). National Biomedical Research Foundation.
+\item Duchêne, S., Ho, S. Y. W., \& Holmes, E. C. (2015). Declining transition/transversion ratios through time reveal limitations to the accuracy of nucleotide substitution models. \textit{BMC Evolutionary Biology}, \textit{15}, 36. \url{https://doi.org/10.1186/s12862-015-0312-6}
+\item Efron, B. (1979). Bootstrap methods: Another look at the jackknife. \textit{The Annals of Statistics}, \textit{7}(1), 1–26. \url{https://doi.org/10.1214/aos/1176344552}
+\item Felsenstein, J. (1981). Evolutionary trees from DNA sequences: A maximum likelihood approach. \textit{Journal of Molecular Evolution}, \textit{17}(6), 368–376. \url{https://doi.org/10.1007/BF01734359}
+\item Häggström, O. (2002). \textit{Finite Markov chains and algorithmic applications} (London Mathematical Society Student Texts, Vol. 52). Cambridge University Press. \url{https://doi.org/10.1017/CBO9780511613586}
+\item Harris, C. R., Millman, K. J., van der Walt, S. J., Gommers, R., Virtanen, P., Cournapeau, D., \ldots{} Oliphant, T. E. (2020). Array programming with NumPy. \textit{Nature}, \textit{585}(7825), 357–362. \url{https://doi.org/10.1038/s41586-020-2649-2}
+\item Hasegawa, M., Kishino, H., \& Yano, T. (1985). Dating of the human–ape splitting by a molecular clock of mitochondrial DNA. \textit{Journal of Molecular Evolution}, \textit{22}(2), 160–174. \url{https://doi.org/10.1007/BF02101694}
+\item Henikoff, S., \& Henikoff, J. G. (1992). Amino acid substitution matrices from protein blocks. \textit{Proceedings of the National Academy of Sciences of the USA}, \textit{89}(22), 10915–10919. \url{https://doi.org/10.1073/pnas.89.22.10915}
+\item Higham, N. J. (2008). \textit{Functions of matrices: Theory and computation}. Society for Industrial and Applied Mathematics.
+\item Higham, N. J., \& Lin, L. (2011). On \textit{p}th roots of stochastic matrices. \textit{Linear Algebra and Its Applications}, \textit{435}(3), 448–463. \url{https://eprints.maths.manchester.ac.uk/1429/}
+\item Ho, S. Y. W., Phillips, M. J., Cooper, A., \& Drummond, A. J. (2005). Time dependency of molecular rate estimates and systematic overestimation of recent divergence times. \textit{Molecular Biology and Evolution}, \textit{22}(7), 1561–1568. \url{https://doi.org/10.1093/molbev/msi145}
+\item Irwin, D. M., Kocher, T. D., \& Wilson, A. C. (1991). Evolution of the cytochrome \textit{b} gene of mammals. \textit{Journal of Molecular Evolution}, \textit{32}(2), 128–144. \url{https://doi.org/10.1007/BF02515385}
+\item Jukes, T. H., \& Cantor, C. R. (1969). Evolution of protein molecules. En H. N. Munro (Ed.), \textit{Mammalian protein metabolism} (Vol. 3, pp. 21–132). Academic Press.
+\item Kimura, M. (1968). Evolutionary rate at the molecular level. \textit{Nature}, \textit{217}(5129), 624–626. \url{https://doi.org/10.1038/217624a0}
+\item Kimura, M. (1980). A simple method for estimating evolutionary rates of base substitutions through comparative studies of nucleotide sequences. \textit{Journal of Molecular Evolution}, \textit{16}(2), 111–120. \url{https://doi.org/10.1007/BF01731581}
+\item Kingman, J. F. C. (1962). The imbedding problem for finite Markov chains. \textit{Zeitschrift für Wahrscheinlichkeitstheorie und Verwandte Gebiete}, \textit{1}(1), 14–24. \url{https://doi.org/10.1007/BF00531768}
+\item Kumar, S. (2005). Molecular clocks: Four decades of evolution. \textit{Nature Reviews Genetics}, \textit{6}(8), 654–662. \url{https://doi.org/10.1038/nrg1659}
+\item Kumar, S., Suleski, M., Craig, J. M., Kasprowicz, A. E., Sanderford, M., Li, M., Stecher, G., \& Hedges, S. B. (2022). TimeTree 5: An expanded resource for species divergence times. \textit{Molecular Biology and Evolution}, \textit{39}(8), msac174. \url{https://doi.org/10.1093/molbev/msac174}
+\item Lockhart, P. J., Steel, M. A., Hendy, M. D., \& Penny, D. (1994). Recovering evolutionary trees under a more realistic model of sequence evolution. \textit{Molecular Biology and Evolution}, \textit{11}(4), 605–612. \url{https://doi.org/10.1093/oxfordjournals.molbev.a040136}
+\item Reyes, A., Gissi, C., Pesole, G., \& Saccone, C. (1998). Asymmetrical directional mutation pressure in the mitochondrial genome of mammals. \textit{Molecular Biology and Evolution}, \textit{15}(8), 957–966. \url{https://doi.org/10.1093/oxfordjournals.molbev.a026011}
+\item Rodríguez, F., Oliver, J. L., Marín, A., \& Medina, J. R. (1990). The general stochastic model of nucleotide substitution. \textit{Journal of Theoretical Biology}, \textit{142}(4), 485–501. \url{https://doi.org/10.1016/S0022-5193(05)80104-3}
+\item Siepel, A., \& Haussler, D. (2004). Phylogenetic estimation of context-dependent substitution rates by maximum likelihood. \textit{Molecular Biology and Evolution}, \textit{21}(3), 468–488. \url{https://doi.org/10.1093/molbev/msh039}
+\item Squartini, F., \& Arndt, P. F. (2008). Quantifying the stationarity and time reversibility of the nucleotide substitution process. \textit{Molecular Biology and Evolution}, \textit{25}(12), 2525–2535. \url{https://doi.org/10.1093/molbev/msn169}
+\item Tavaré, S. (1986). Some probabilistic and statistical problems in the analysis of DNA sequences. En R. M. Miura (Ed.), \textit{Some mathematical questions in biology: DNA sequence analysis} (Lectures on Mathematics in the Life Sciences, Vol. 17, pp. 57–86). American Mathematical Society.
+\item Tuffley, C., \& Steel, M. (1998). Modeling the covarion hypothesis of nucleotide substitution. \textit{Mathematical Biosciences}, \textit{147}(1), 63–91. \url{https://doi.org/10.1016/S0025-5564(97)00081-3}
+\item Verbyla, K. L., Yap, V. B., Pahwa, A., Shao, Y., \& Huttley, G. A. (2013). The embedding problem for Markov models of nucleotide substitution. \textit{PLoS ONE}, \textit{8}(7), e69187. \url{https://doi.org/10.1371/journal.pone.0069187}
+\item Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., \ldots{} SciPy 1.0 Contributors. (2020). SciPy 1.0: Fundamental algorithms for scientific computing in Python. \textit{Nature Methods}, \textit{17}(3), 261–272. \url{https://doi.org/10.1038/s41592-019-0686-2}
+\item Yang, Z. (1994). Maximum likelihood phylogenetic estimation from DNA sequences with variable rates over sites: Approximate methods. \textit{Journal of Molecular Evolution}, \textit{39}(3), 306–314. \url{https://doi.org/10.1007/BF00160154}
+\item Yang, Z. (2014). \textit{Molecular evolution: A statistical approach}. Oxford University Press.
+\item Zuckerkandl, E., \& Pauling, L. (1965). Evolutionary divergence and convergence in proteins. En V. Bryson \& H. J. Vogel (Eds.), \textit{Evolving genes and proteins} (pp. 97–166). Academic Press.
+\end{list}
