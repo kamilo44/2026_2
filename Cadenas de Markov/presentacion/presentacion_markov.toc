@@ -1,0 +1,6 @@
+\beamer@sectionintoc {1}{Contexto y pregunta}{3}{0}{1}
+\beamer@sectionintoc {2}{El modelo}{7}{0}{2}
+\beamer@sectionintoc {3}{Resultados teóricos}{10}{0}{3}
+\beamer@sectionintoc {4}{Implementación}{22}{0}{4}
+\beamer@sectionintoc {5}{Resultados}{25}{0}{5}
+\beamer@sectionintoc {6}{Conclusiones}{35}{0}{6}

@@ -63,10 +63,10 @@ def table(rows):
     width = [max(len(r[k]) if k < len(r) else 0 for r in cells) for k in range(n)]
     if max(width) > 45:  # texto largo: columnas que hacen salto de línea
         spec = "".join(r">{\raggedright\arraybackslash}X" if w > 45 else "l" for w in width)
-        out = [r"\begin{center}\small", r"\begin{tabularx}{\textwidth}{" + spec + "}", r"\toprule"]
+        out = [r"\begin{center}\small\setstretch{1.1}", r"\begin{tabularx}{\textwidth}{" + spec + "}", r"\toprule"]
         end = [r"\bottomrule", r"\end{tabularx}", r"\end{center}"]
     else:
-        out = [r"\begin{center}\begin{adjustbox}{max width=\textwidth}", r"\begin{tabular}{" + "l" * n + "}", r"\toprule"]
+        out = [r"\begin{center}\small\setstretch{1.1}\begin{adjustbox}{max width=\textwidth}", r"\begin{tabular}{" + "l" * n + "}", r"\toprule"]
         end = [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}\end{center}"]
     for k, r in enumerate(cells):
         out.append(" & ".join(inline(c) for c in r) + r" \\")
@@ -76,8 +76,11 @@ def table(rows):
     return "\n".join(out)
 
 
+WIDTH = {"figura1.png": 0.55, "figura2.png": 0.62, "figura3.png": 0.45}  # las demás (dos paneles): 0.8
+
+
 def figure(fn, cap):
-    return (r"\begin{figure}[H]\centering" + "\n" + rf"\includegraphics[width={0.6 if fn == 'figura3.png' else 0.9}\textwidth]{{fig/{fn}}}" + "\n"
+    return (r"\begin{figure}[!htb]\centering" + "\n" + rf"\includegraphics[width={WIDTH.get(fn, 0.8)}\textwidth]{{fig/{fn}}}" + "\n"
             + rf"\caption{{{cap}}}" + "\n" + r"\end{figure}")
 
 
@@ -98,7 +101,7 @@ def matrices(tablas, nombres, titulo, fmt):
     """Una sola tabla con un bloque 4x4 por nombre: a la izquierda el gen, a la derecha la mitocondria."""
     assert len(tablas) == len(nombres), (len(tablas), len(nombres))
     # flotante: si no, el título queda solo al pie de la página y la tabla salta a la siguiente
-    out = [r"\begin{table}[tbp]\centering\small", r"\caption*{" + titulo + "}", r"\begin{tabular}{l rrrr @{\qquad} rrrr}", r"\toprule",
+    out = [r"\begin{table}[!htbp]\centering\small\setstretch{1.05}", r"\caption*{" + titulo + "}", r"\begin{tabular}{l rrrr @{\qquad} rrrr}", r"\toprule",
            r" & \multicolumn{4}{c}{MT-CYB} & \multicolumn{4}{c}{Mitocondria completa} \\",
            " & " + " & ".join("ATCG" * 2) + r" \\"]
     for nombre, t in zip(nombres, tablas):
@@ -188,7 +191,9 @@ def convert(md):
         for key, tex in TABLAS:
             if key in raw and kind != "head":
                 out.append(tex)
-    return "\n\n".join(out)
+    tex = "\n\n".join(out)
+    tex = re.sub(r"\n{2,}(?=\\\[)", "\n", tex)  # la fórmula centrada sigue el párrafo: sin salto (ni hueco de parskip) antes
+    return re.sub(r"(\\\])\n{2,}(?=[a-zñáéíóú(])", r"\1\n", tex)  # ni después, si la frase continúa
 
 
 if __name__ == "__main__":
@@ -208,8 +213,8 @@ if __name__ == "__main__":
     ]
     cells[0] = re.sub(r"\A# .*\n", "", cells[0])  # el título va en enunciado.tex
     refs = cells.pop()  # referencias: lista con sangría francesa
-    body = "\n\n".join(convert(c) for c in cells)
+    body = "\\setlist{itemsep=2pt,topsep=2pt,parsep=2pt}\n\\setstretch{1.1}% interlineado del cuerpo; la plantilla usa onehalfspacing (= 1.241 a 12pt). Quitar esta línea para volver al de la plantilla\n\n" + "\n\n".join(convert(c) for c in cells)
     paras = [p.strip() for p in refs.split("\n\n")[1:] if p.strip()]
-    body += "\n\n\\section*{Referencias}\n\\begin{list}{}{\\leftmargin=1.2cm\\itemindent=-1.2cm\\itemsep=4pt}\n" + \
-        "\n".join(r"\item " + inline(p) for p in paras) + "\n\\end{list}\n"
+    body += "\n\n\\section*{Referencias}\n{\\footnotesize\\setstretch{1}\\begin{list}{}{\\leftmargin=1.2cm\\itemindent=-1.2cm\\itemsep=1pt\\parsep=0pt}\n" + \
+        "\n".join(r"\item " + inline(p) for p in paras) + "\n\\end{list}}\n"
     open(sys.argv[2], "w", encoding="utf-8").write(body)
