@@ -1,6 +1,6 @@
 % ============================================================
 %  Modelamiento de divergencia de especies mediante cadenas de
-%  Markov finitas  --  Presentación (≈ 25 min)
+%  Markov finitas  --  Presentación integrada -- versión ajustada
 %  Compilar con:  pdflatex presentacion_markov.tex  (dos veces)
 %  Las imágenes se buscan en ./img/
 % ============================================================
@@ -65,6 +65,16 @@
 \newcommand{\cgen}[1]{\textcolor{gen}{#1}}
 \newcommand{\cmito}[1]{\textcolor{mito}{#1}}
 
+
+% ---------- Estilos auxiliares del bloque teórico ajustado ----------
+\colorlet{verde}{unal}
+\colorlet{naranja}{mito!90!black}
+\colorlet{gris}{fondo!75}
+\newcommand{\prob}{\Prob}
+\newcommand{\idea}[1]{\par\vspace{2pt}\begin{beamercolorbox}[wd=\linewidth,sep=.6ex,rounded=true]{block body}\textbf{Interpretación.} #1\end{beamercolorbox}}
+\newcommand{\fuente}[1]{\par\vspace{2pt}{\tiny\color{gris} Informe del proyecto: #1.}}
+\newcommand{\espacioteorico}{\small\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}}
+
 % ---------- Portada ----------
 \title{Modelamiento de divergencia de especies\\mediante cadenas de Markov finitas}
 \subtitle{El reloj molecular como cadena homogénea sobre $\{A,T,C,G\}$}
@@ -90,7 +100,7 @@ Departamento de Matemáticas, Universidad Nacional de Colombia}
   \item distribución conjunta $F=\Pi P^{2n}$
   \item espectro y velocidad de olvido
   \item identidad esperada y estimador del tiempo
-  \item problema de inmersión
+  \item calibración y saturación
   \end{itemize}
 \end{enumerate}
 \column{0.5\textwidth}
@@ -98,7 +108,7 @@ Departamento de Matemáticas, Universidad Nacional de Colombia}
 \item Implementación: estimación y simulación
 \item Resultados con datos de 6 primates
   \begin{itemize}\small
-  \item $\pi\neq\tfrac14$
+  \item $\pi\neq\tfrac14(1,1,1,1)$
   \item el reloj: modelo vs.\ datos
   \item sesgo, varianza, horizonte
   \item gen vs.\ mitocondria completa
@@ -114,7 +124,7 @@ Departamento de Matemáticas, Universidad Nacional de Colombia}
 \section{Contexto y pregunta}
 % ============================================================
 
-\begin{frame}{El reloj molecular}
+\begin{frame}[shrink=1]{El reloj molecular}
 \begin{columns}[c]
 \column{0.54\textwidth}
 \small
@@ -200,7 +210,6 @@ Fijamos un sitio y un linaje; pasos de $\Delta t=0{,}1$ Ma. $X_k\in S$ es la bas
 \item \textbf{Homogeneidad} ($P$ no depende de $k$) $=$ formulación probabilística del \alert{reloj molecular}.
 \item Teorema 2.1: $\mu^{(k)}=\mu^{(0)}P^k$.
 \item Con el orden $(A,T,C,G)$ las transiciones ocupan la \textbf{antidiagonal} de $P$.
-\item Tiempo continuo: $P=e^{Q\Delta t}$.
 \end{itemize}
 \column{0.42\textwidth}
 \centering
@@ -282,211 +291,230 @@ Reloj: $n_1=n_2=n$. Con $\Delta t=0{,}1$ Ma, la probabilidad de cambio por paso 
 
 % ============================================================
 \section{Resultados teóricos}
-% ============================================================
 
-\begin{frame}{Irreducibilidad, aperiodicidad y saturación}
-\begin{lema}
-(a) $P_{ii}>0\ \forall i\Rightarrow$ aperiódica; en particular (H6) $\Rightarrow$ aperiódica.
-(b) $P_{ij}>0\ \forall i,j\Rightarrow$ irreducible.
-(c) Irreducible y $\pi$ estacionaria $\Rightarrow\pi_i>0\ \forall i$.
-\end{lema}
-\begin{prueba}
-(c) Existe $l$ con $\pi_l>0$; dado $j$, existe $m$ con $(P^m)_{lj}>0$, y $\pi_j=(\pi P^m)_j\ge\pi_l(P^m)_{lj}>0$.
-\end{prueba}
-\vspace{0.3em}
-Con irreducibilidad + aperiodicidad: $\pi$ existe (T.\,5.1), es única (T.\,5.3) y $\dtv(\mu^{(k)},\pi)\to0$ (T.\,5.2).
-\begin{alertblock}{Interpretación: saturación}
-Con $\mu^{(0)}=\delta_{s_i}$, $P^k(i,\cdot)\to\pi$: tras mucho tiempo la base del sitio es independiente de la ancestral y \textbf{se pierde la información que el reloj necesita}.
-\end{alertblock}
-\end{frame}
-
-% ------------------------------------------------------------
-\begin{frame}{¿Cuándo es $\pi$ uniforme?}
-\begin{block}{Observación}
-$u=(\tfrac14,\tfrac14,\tfrac14,\tfrac14)$ es estacionaria $\iff$ $P$ es \textbf{doblemente estocástica}, pues $(uP)_j=\tfrac14\sum_iP_{ij}$.\\
-Equivalente: en cada base, flujo de entrada $\sum_{i\neq j}P_{ij}$ $=$ flujo de salida $1-P_{jj}$.
-\end{block}
+\begin{frame}[t,shrink=1]{1. Propiedades de la cadena y equilibrio}
+\espacioteorico
+En cada sitio del ADN, $P$ modela un paso de duración $\Delta t=0{,}1$ Ma.
+\begin{columns}[T,onlytextwidth]
+\column{.53\textwidth}
+\textbf{Lema 1 y teorema de convergencia}
 \begin{itemize}
-\item Jukes--Cantor (1969) y Kimura (1980): $P$ simétrica $\Rightarrow$ doblemente estocástica $\Rightarrow\pi=\tfrac14$.
-\item Si $P$ no lo es, el equilibrio se desplaza hacia las bases que \alert{reciben más de lo que pierden}.
-\item Lo contrastaremos con los datos: ¿es razonable $\pi=\tfrac14$ para el ADN mitocondrial?
+\item $P_{ij}>0$ para todo $i,j$ $\Rightarrow$ irreducibilidad.
+\item $P_{ii}>0$ para todo $i$ $\Rightarrow$ aperiodicidad (H6 la garantiza).
+\item Si la cadena finita es irreducible, existe una única $\pi>0$ con $\pi P=\pi$.
 \end{itemize}
-\end{frame}
-
-% ------------------------------------------------------------
-\begin{frame}{Reversibilidad}
-$\pi$ es reversible para $P$ si $\pi_iP_{ij}=\pi_jP_{ji}$ (Def.\,6.1) $\iff$ $\Pi P=P^\top\Pi$, con $\Pi=\diag(\pi)$. Toda $\pi$ reversible es estacionaria (T.\,6.1).
-\begin{lema}
-Si $P$ es reversible respecto de $\pi$, entonces $\Pi P^m$ es simétrica para todo $m\ge0$.
-\end{lema}
-\begin{prueba}
-$\Pi P^m=(\Pi P)P^{m-1}=P^\top\Pi P^{m-1}=\cdots=(P^\top)^m\Pi=(\Pi P^m)^\top.$
-\end{prueba}
-\vspace{0.4em}
-\textbf{Cadena invertida.} Si $\pi>0$ es estacionaria, $\tilde P=\Pi^{-1}P^\top\Pi$ es estocástica y describe la cadena hacia atrás:
-$\Prob(X_k=s_j\mid X_{k+1}=s_i)=\tilde P_{ij}$. Reversibilidad $\iff\tilde P=P$.
-\end{frame}
-
-% ------------------------------------------------------------
-\begin{frame}{Resultado central: distribución conjunta de $(X,Y)$}
-No observamos trayectorias: sólo el par $(X,Y)$ en los extremos de dos ramas.
-\begin{proposicion}
-Bajo (H1)--(H3):\quad $\Prob(X=s_i,Y=s_j)=\big((P^{n_1})^\top\,\Pi\,P^{n_2}\big)_{ij}$.\\[0.2em]
-Si además vale (H4):\quad $F:=\big(\Prob(X=s_i,Y=s_j)\big)_{ij}=\Pi\,P^{n_1+n_2}$.
-\end{proposicion}
-\begin{prueba}
-Probabilidad total sobre $Z$, (H2) y Teorema 2.1:
-\[
-\Prob(X=s_i,Y=s_j)=\sum_k\pi_k\,(P^{n_1})_{ki}\,(P^{n_2})_{kj}.
-\]
-Por el Lema 2, $\pi_k(P^{n_1})_{ki}=\pi_i(P^{n_1})_{ik}$, luego la suma es $\pi_i\sum_k(P^{n_1})_{ik}(P^{n_2})_{kj}=\pi_i(P^{n_1+n_2})_{ij}$.
-\end{prueba}
-\end{frame}
-
-% ------------------------------------------------------------
-\begin{frame}{Consecuencias: el principio de la polea}
-\small
-\begin{corolario}
-Bajo (H1)--(H4), $n_1=n_2=n$ y $F_n:=\Pi P^{2n}$:
-\begin{enumerate}
-\item $F_n$ es simétrica y sus dos marginales son $\pi$.
-\item $\Prob(Y=s_j\mid X=s_i)=(P^{2n})_{ij}$: la otra especie se comporta como \textbf{una sola} cadena de $2n$ pasos que parte de $X$ (Felsenstein, 1981).
-\item $F$ depende de $(n_1,n_2)$ sólo a través de $n_1+n_2$: la posición del ancestro \alert{no es identificable}; el reloj ($n_1=n_2$) permite hablar de ``tiempo desde la divergencia''.
-\end{enumerate}
-\end{corolario}
-\begin{block}{Estimador de máxima verosimilitud de $F$}
-$N_{ij}=\#\{$sitios con $s_i$ en la especie 1 y $s_j$ en la 2$\}$. Bajo (H5), $N\sim\text{Mult}(L,F)$ y, sobre matrices simétricas,
-$\hat F_{ij}=\dfrac{N_{ij}+N_{ji}}{2L}$ (Lagrange); $\hat F\to F$ por la LGN (T.\,1.2).
+\column{.43\textwidth}
+\begin{block}{Distribución límite}
+Si además es aperiódica,
+\[P^m(i,\cdot)\longrightarrow\pi.\]
 \end{block}
-\end{frame}
-
-% ------------------------------------------------------------
-\begin{frame}{Qué se puede contrastar con comparaciones por pares}
-Si el ancestro tiene distribución \textbf{arbitraria} $\mu$ y $n_1=n_2=n$:
-\[
-F=(P^n)^\top\diag(\mu)\,P^n\quad\text{es simétrica para \emph{toda} $P$ y \emph{toda} $\mu$.}
-\]
-\begin{itemize}
-\item La prueba de simetría de \textbf{Bowker} (1948) contrasta (H1)+(H2) --- que ambos linajes sigan el mismo proceso ---, \alert{no} (H3) ni (H4).
-\item La igualdad de composiciones de bases tampoco contrasta (H3): ambas marginales valen $\mu P^n$.
-\item $\diag(c)^{-1}F$ es siempre reversible respecto de su marginal $c$: que la matriz estimada sea casi reversible \alert{no} es evidencia de (H4).
-\end{itemize}
-\vspace{0.3em}
-En general $\Pi^{-1}F=\tilde P^{\,n}P^n$: retroceder $n$ pasos con la cadena invertida y avanzar $n$ con la original. Coincide con $P^{2n}$ cuando $\tilde P=P$.
-\end{frame}
-
-% ------------------------------------------------------------
-\begin{frame}{La prueba de simetría de Bowker (1948)}
-\footnotesize
-\textbf{Datos:} tabla $4\times4$ de pares $N_{ij}$ (humano $=s_i$, especie $e=s_j$), $N\sim\text{Mult}(L,F)$.\quad
-$H_0:\ F_{ij}=F_{ji}$ para todo $i<j$.
-\begin{columns}[T]
-\column{0.55\textwidth}
-\textbf{Idea.} Condicionando al total del par, $n_{ij}:=N_{ij}+N_{ji}$:
-\vspace{-0.4em}
-\[
-N_{ij}\mid n_{ij}\ \sim\ \text{Bin}\Big(n_{ij},\ \tfrac{F_{ij}}{F_{ij}+F_{ji}}\Big)\overset{H_0}{=}\text{Bin}\big(n_{ij},\tfrac12\big),
-\]
-y los pares $\{i,j\}$ son condicionalmente independientes. Estandarizando y sumando cuadrados:
-\vspace{-0.4em}
-\[
-X^2=\sum_{i<j}\frac{\big(N_{ij}-\tfrac{n_{ij}}{2}\big)^2}{n_{ij}/4}
-=\sum_{i<j}\frac{(N_{ij}-N_{ji})^2}{N_{ij}+N_{ji}}\ \xrightarrow{d}\ \chi^2_{\nu},
-\]
-con $\nu=\#\{i<j:\ n_{ij}>0\}\le\binom42=6$.
-
-\vspace{0.5em}
-\textbf{En el proyecto:} conteos \textbf{sin} Laplace; 10 pruebas $\Rightarrow$ Bonferroni $\alpha=0{,}005$; se reporta el menor $n_{ij}$ (la aproximación $\chi^2$ falla con pocos casos). \alert{Rechazar} $H_0$ $\Rightarrow$ los linajes no siguen el mismo proceso: falla (H1)+(H2).
-\column{0.42\textwidth}
-\begin{block}{Lecturas equivalentes}\footnotesize
-\begin{itemize}
-\item Es el $X^2$ de Pearson frente al EMV simétrico $\hat F_{ij}=\tfrac{N_{ij}+N_{ji}}{2L}$ (ver Corolario 1).
-\item Con 2 categorías es la prueba de \textbf{McNemar}.
-\end{itemize}
-\end{block}
-\begin{exampleblock}{Ejemplo: orangután, mito}\footnotesize
-Par $T\leftrightarrow C$: $707$ vs.\ $493$ $\Rightarrow\ \dfrac{214^2}{1200}\approx38{,}2$ de un total $X^2=51{,}5$ ($\nu=6$, $p\approx2\cdot10^{-9}$).
-\end{exampleblock}
+\textbf{¿Equilibrio uniforme?}
+\[u=\tfrac14(1,1,1,1)\]
+$u$ es estacionaria si y solo si las columnas de $P$ también suman 1.
 \end{columns}
+\idea{A largo plazo se pierde información de la base ancestral. El equilibrio no tiene por qué ser uniforme; $Z\sim\pi$ es una hipótesis adicional.}
+\fuente{§3.2; Lema 1; Häggström, T. 5.1--5.3}
 \end{frame}
 
-% ------------------------------------------------------------
-\begin{frame}{Estructura espectral de una cadena reversible}
-\small
-\begin{lema}
-Si $P$ es reversible respecto de $\pi>0$, $A:=\Pi^{1/2}P\Pi^{-1/2}$ es simétrica, $A=W\Lambda W^\top$ con $W$ ortogonal y
-\[
-(P^m)_{ij}=\sqrt{\pi_j/\pi_i}\;\textstyle\sum_{k=1}^4\lambda_k^m\,W_{ik}W_{jk}.
-\]
-\end{lema}
-\begin{proposicion}
-Si $P$ es irreducible, reversible y cumple (H6):\quad $1=\lambda_1>\lambda_2\ge\lambda_3\ge\lambda_4>0$.
-\end{proposicion}
-{\small \textit{Ideas.} $A\sqrt\pi=\sqrt\pi$; $|\lambda|\le1$; por Gershgorin, $\lambda\ge2P_{ii}-1>0$. Por T.\,5.2, $P^m\to\uno\pi$, de donde $\Lambda^m\to e_1e_1^\top$ y $\lambda_k<1$ para $k\ge2$.}
-\begin{corolario}[velocidad de olvido]
-$\dtv\big(P^m(i,\cdot),\pi\big)\le\lambda_2^{\,m}/\sqrt{\pi_i}$.\quad Escala de memoria: $\tau=-1/\log\lambda_2$.
-\end{corolario}
-\end{frame}
-
-% ------------------------------------------------------------
-\begin{frame}{Identidad esperada: la curva del reloj}
-\small
-\vspace{-0.6em}
-\[
-p(m):=\textstyle\sum_i\pi_i(P^m)_{ii}=\tr(\Pi P^m)=\Prob(X=Y)\quad\text{con }m=n_1+n_2.
-\]
-\begin{proposicion}
-Si $P$ es irreducible, reversible y cumple (H6):
-\[
-p(m)=\sum_{k=1}^4w_k\lambda_k^m,\qquad w_k=\sum_i\pi_iW_{ik}^2\ge0,\qquad w_1=\sum_i\pi_i^2=:p_\infty.
-\]
-(a) $p(0)=1$, $p$ \textbf{estrictamente decreciente y convexa};\;
-(b) $0<p(m)-p_\infty\le(1-p_\infty)\lambda_2^m$;\;
-(c) $p:[0,\infty)\to(p_\infty,1]$ es biyección continua.
-\end{proposicion}
-\vspace{-0.3em}
-\begin{exampleblock}{Jukes--Cantor como caso particular}\footnotesize
-$P_{ij}=\alpha$ ($i\ne j$): $p(m)=\tfrac14+\tfrac34(1-4\alpha)^m$. De $p(\hat m)=1-\hat q$ se obtiene
-$3\alpha\hat m\approx-\tfrac34\log\!\big(1-\tfrac43\hat q\big)$, la distancia clásica.
-\end{exampleblock}
-\end{frame}
-
-% ------------------------------------------------------------
-\begin{frame}{Estimador del tiempo, consistencia y horizonte}
-\small
-Con $P$ calibrada y $\hat p=\tr(N)/L$ (proporción de sitios idénticos):
-\[
-\hat m=p^{-1}(\hat p)\ \text{ si }\hat p\in(p_\infty,1],\qquad \hat t=\tfrac{\hat m}{2}\,\Delta t;\qquad \hat p\le p_\infty\ \Rightarrow\ \text{\alert{saturado}}.
-\]
-\begin{proposicion}[consistencia]
-Bajo (H1)--(H6), $\hat m\xrightarrow{\ \Prob\ }m$ cuando $L\to\infty$.
-\end{proposicion}
-{\footnotesize \textit{Prueba.} $I_{\{X_s=Y_s\}}$ i.i.d.\ Bernoulli$(p(m))$ $\Rightarrow$ $\hat p\to p(m)>p_\infty$ (LGN), y $p^{-1}$ es continua en $(p_\infty,1]$.\hfill$\blacksquare$}
-\begin{alertblock}{Horizonte del reloj (método delta)}
-\vspace{-0.8em}
-\[
-\operatorname{Var}(\hat m)\approx\frac{p(1-p)}{L\,p'(m)^2},\qquad |p'(m)|\le(1-p_\infty)|\log\lambda_4|\,\lambda_2^{m}
-\]
-$\Rightarrow$ el error estándar crece \textbf{al menos como $\lambda_2^{-m}$}: para $L$ fijo existe un tiempo más allá del cual el reloj no informa.
-\end{alertblock}
-\end{frame}
-
-% ------------------------------------------------------------
-\begin{frame}{Estimar la matriz de un paso: el problema de inmersión}
-\small
-Por el Corolario 1, $D:=\Pi^{-1}F_n=P^{2n}$. Si $t$ es conocido, $m=2t/\Delta t$ y
-\[
-\hat P=\exp\!\Big(\tfrac1m\log\hat D\Big)\qquad(\text{Higham, 2008}),\qquad \hat P^{\,m}=\hat D.
-\]
+\begin{frame}[t,shrink=1]{2. Reversibilidad: recorrer la cadena hacia atrás}
+\espacioteorico
+\begin{columns}[T,onlytextwidth]
+\column{.54\textwidth}
+\textbf{Balance detallado (H4)}
+\[\boxed{\pi_iP_{ij}=\pi_jP_{ji}}\]
+Con $\Pi=\operatorname{diag}(\pi)$:
+\[\Pi P=P^\top\Pi.\]
 \begin{itemize}
-\item Nada garantiza que $\hat P$ sea estocástica. Con $Q=\log D$ ($Q\uno=0$): $\hat P=I+\tfrac1mQ+O(m^{-2})$.
-\item $Q_{ij}<0$ para algún $i\ne j$ $\Rightarrow$ entradas negativas para $m$ grande.\\
-$Q_{ij}>0\ \forall i\ne j$ $\Rightarrow$ $\hat P$ estocástica para $m$ grande.
-\item Es el \textbf{problema de inmersión} de Kingman (1962): ¿es $D=e^Q$ con $Q$ un generador?
+\item Reversibilidad $\Rightarrow$ estacionariedad.
+\item La recíproca no es cierta en general.
+\item No se exige que $P$ sea simétrica.
 \end{itemize}
-\begin{alertblock}{Identificabilidad}
-$F$ depende de $(P,n)$ sólo vía $P^{2n}$: con \textbf{una} comparación el tiempo no es identificable. Hay que \textbf{calibrar} con divergencias conocidas y validar \textbf{dejando una especie fuera}.
-\end{alertblock}
+\column{.42\textwidth}
+\textbf{Cadena invertida en equilibrio}
+\[\widetilde P=\Pi^{-1}P^\top\Pi.\]
+Si $P$ es reversible, $\widetilde P=P$.
+\begin{block}{Lema 2}
+La reversibilidad se conserva para todo $m\in\mathbb N_0$:
+\[\Pi P^m=(P^m)^\top\Pi.\]
+\end{block}
+\end{columns}
+\idea{El flujo de probabilidad entre dos bases se equilibra; el modelo hacia atrás es el mismo que hacia adelante.}
+\fuente{§3.3; Lema 2}
+\end{frame}
+
+\begin{frame}[t,shrink=4]{3. De un ancestro a dos especies actuales}
+\espacioteorico
+\begin{columns}[T,onlytextwidth]
+\column{.35\textwidth}
+\centering
+\begin{tikzpicture}[>=Latex, node distance=12mm, every node/.style={font=\small}]
+\node[draw=gris,rounded corners,fill=gris!8,inner sep=5pt] (z) at (0,1.8) {$Z\sim\pi$};
+\node[above=1mm of z,font=\scriptsize] {Ancestro no observado};
+\node[draw=verde,rounded corners,fill=verde!7,inner sep=5pt] (x) at (-1.25,0) {$X=s_i$};
+\node[draw=verde,rounded corners,fill=verde!7,inner sep=5pt] (y) at (1.25,0) {$Y=s_j$};
+\draw[->,thick,verde] (z) -- node[left] {$P^{n_1}$} (x);
+\draw[->,thick,verde] (z) -- node[right] {$P^{n_2}$} (y);
+\node[below=2mm of x,font=\scriptsize] {Humano};
+\node[below=2mm of y,font=\scriptsize] {Otra especie};
+\end{tikzpicture}
+\par\medskip\raggedright\small H1: misma $P$. H2: independencia condicional dado $Z$. H3: ancestro estacionario.
+\column{.61\textwidth}
+\textbf{Proposición 1: distribución conjunta}
+\[F_{ij}:=\prob(X=s_i,Y=s_j).\]
+Por probabilidad total e independencia condicional,
+\begin{align*}
+ F_{ij}&=\sum_{k=1}^4\prob(Z=s_k)\prob(X=s_i\mid Z=s_k)\\[-2pt]
+ &\hspace{2.2cm}\cdot\prob(Y=s_j\mid Z=s_k)\\
+ &=\sum_{k=1}^4\pi_k(P^{n_1})_{ki}(P^{n_2})_{kj}.
+\end{align*}
+\[\boxed{F=(P^{n_1})^\top\Pi P^{n_2}}\]
+\end{columns}
+\idea{Sumamos sobre todas las posibles bases ancestrales. No necesitamos observar las trayectorias evolutivas.}
+\fuente{§3.4; Proposición 1 (primera parte)}
+\end{frame}
+
+\begin{frame}[t,shrink=4]{4. Principio de la polea y calibración}
+\espacioteorico
+\textbf{Con reversibilidad (H4),} por el Lema 2:
+\[F=(P^{n_1})^\top\Pi P^{n_2}=\Pi P^{n_1}P^{n_2}=\Pi P^{n_1+n_2}.\]
+Si las ramas tienen $n$ pasos, $m=2n$ y $F_n=\Pi P^{2n}$.
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+\centering
+\begin{tikzpicture}[>=Latex, every node/.style={font=\small}]
+\node (x) at (0,0) {$X$};\node (z) at (1.6,.9) {$Z$};\node (y) at (3.2,0) {$Y$};
+\draw[->,thick,verde] (z)--node[above left] {$n$} (x);
+\draw[->,thick,verde] (z)--node[above right] {$n$} (y);
+\draw[->,thick,naranja] (x) -- node[below] {$2n$ pasos equivalentes} (y);
+\end{tikzpicture}
+\[D_{ij}:=\prob(Y=s_j\mid X=s_i)\]
+\[\boxed{D=\Pi^{-1}F_n=P^{2n}}\]
+\column{.47\textwidth}
+\textbf{De los datos a $D$}
+\begin{itemize}
+\item $N_{ij}$: número de sitios con el par $(s_i,s_j)$; $L=\sum_{ij}N_{ij}$.
+\item $F_n$ es simétrica y ambas marginales son $\pi$.
+\end{itemize}
+\[\widehat D_{ij}=\frac{N_{ij}}{\sum_l N_{il}}\quad\text{(fila no vacía).}\]
+\end{columns}
+\textbf{Calibración:} con $t$ conocido, $n=t/\Delta t$; buscamos una raíz estocástica $\widehat P$ tal que $\widehat P^{2n}\approx\widehat D$. Ejemplo: $t=6{,}5$ Ma $\Rightarrow n=65$, $2n=130$.
+\idea{Sin una calibración no se pueden identificar simultáneamente $P$ y $n$. La equivalencia de ramas no implica ascendencia directa.}
+\fuente{§3.4, §3.6 y §4.2; Corolario 1}
+\end{frame}
+
+\begin{frame}[t,shrink=1]{5. Estructura espectral y velocidad de olvido}
+\espacioteorico
+\begin{columns}[T,onlytextwidth]
+\column{.57\textwidth}
+Por reversibilidad, la matriz semejante a $P$,
+\[A=\Pi^{1/2}P\Pi^{-1/2}=W\Lambda W^\top,\]
+es simétrica y $W$ es ortogonal. Por tanto,
+\[P^m=\Pi^{-1/2}W\Lambda^mW^\top\Pi^{1/2}.\]
+\begin{block}{Proposición 3}
+Con irreducibilidad y H6 ($P_{ii}>1/2$):
+\[1=\lambda_1>\lambda_2\geq\lambda_3\geq\lambda_4>0.\]
+\end{block}
+\column{.39\textwidth}
+\centering
+\begin{tikzpicture}[x=.036cm,y=2.25cm,>=Latex,font=\scriptsize]
+\draw[->,gris] (0,0)--(105,0) node[right] {$m$};
+\draw[->,gris] (0,0)--(0,1.13) node[above] {$\lambda_2^m$};
+\draw[gris!30,dashed] (0,.5)--(100,.5);
+\node[left] at (0,1) {1};\node[left] at (0,0) {0};
+\foreach \x in {25,50,75,100}{\draw[gris] (\x,0)--(\x,-.025) node[below] {\x};}
+\foreach \x in {0,2,...,100}{\fill[verde] (\x,{pow(.95,\x)}) circle[radius=.65pt];}
+\foreach \x in {0,2,...,100}{\fill[naranja] (\x,{pow(.99,\x)}) circle[radius=.65pt];}
+\node[verde,anchor=west] at (18,.25) {$0{,}95$};
+\node[naranja,anchor=west] at (55,.66) {$0{,}99$};
+\end{tikzpicture}
+\par\small Ejemplo ilustrativo, no datos reales.
+\[d_{TV}(P^m(i,\cdot),\pi)\leq\frac{\lambda_2^m}{\sqrt{\pi_i}}\]
+\end{columns}
+\idea{Estocasticidad: $|\lambda_k|\leq1$; reversibilidad: reales; H6: positivos (Gershgorin); irreducibilidad y aperiodicidad: los demás son menores que 1. $\lambda_2$ controla el olvido más lento.}
+\fuente{§3.5; Lemas 3--4, Proposición 3 y Corolario 2}
+\end{frame}
+
+\begin{frame}[t,shrink=13]{6. Identidad esperada: el reloj molecular}
+\espacioteorico
+\begin{columns}[T,onlytextwidth]
+\column{.58\textwidth}
+\textbf{Probabilidad de coincidencia en un sitio}
+\[p(m)=\prob(X=Y)=\sum_i\pi_i(P^m)_{ii}=\tr(\Pi P^m).\]
+\textbf{Proposición 4.} Por la estructura espectral,
+\[p(m)=\sum_{k=1}^4 w_k\lambda_k^m,\qquad w_k=\sum_i\pi_iW_{ik}^2>0.\]
+Los pesos suman 1 y $w_1=\sum_i\pi_i^2$.
+\begin{block}{Monotonía estricta en pasos enteros}
+\[p(m)-p(m+1)=\sum_{k=2}^4 w_k\lambda_k^m(1-\lambda_k)>0.\]
+\end{block}
+\column{.38\textwidth}
+\centering
+\begin{tikzpicture}[x=.10cm,y=3cm,>=Latex,font=\scriptsize]
+\draw[->,gris] (0,0)--(39,0) node[right] {$m$};
+\draw[->,gris] (0,0)--(0,1.12) node[above] {$p(m)$};
+\node[left] at (0,1) {1};\node[left] at (0,0) {0};
+\draw[naranja,dashed] (0,.28)--(38,.28);
+\node[left,naranja] at (0,.28) {$p_\infty$};
+\foreach \x in {0,...,38}{\fill[verde] (\x,{.28+.72*pow(.88,\x)}) circle[radius=1pt];}
+\end{tikzpicture}
+\par\small Ejemplo ilustrativo.
+\[p(0)=1,\quad p(m)\to p_\infty=\sum_i\pi_i^2.\]
+\end{columns}
+\idea{Las potencias decrecen, no los valores propios. Cada número de pasos tiene una identidad esperada distinta.}
+\fuente{§3.7; Proposición 4, versión discreta}
+\end{frame}
+
+\begin{frame}[t,shrink=11]{7. Estimación del tiempo y consistencia}
+\espacioteorico
+Con $P$ calibrada, calculamos la proporción observada de sitios idénticos:
+\[\widehat p=\frac{1}{L}\sum_{\ell=1}^L\mathbf1_{\{X_\ell=Y_\ell\}}=\frac{\tr(N)}{L}.\]
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+\begin{block}{Estimador en pasos enteros}
+Si $\widehat p>p_\infty$, buscamos
+\[\widehat n\in\underset{n\in\mathbb N_0}{\arg\min}\,|p(2n)-\widehat p|.\]
+En caso de empate, elegimos el menor $n$.
+\[\boxed{\widehat t=\widehat n\Delta t}.\]
+\end{block}
+\column{.47\textwidth}
+\textbf{Consistencia (adaptación de Prop. 5)}
+Por H5, los indicadores son i.i.d. Bernoulli de parámetro $p(2n)$.
+\[\widehat p\xrightarrow[L\to\infty]{\prob}p(2n).\]
+La monotonía estricta separa el valor verdadero de sus vecinos. Por ello,
+\[\prob(\widehat n=n)\longrightarrow1.\]
+\end{columns}
+\idea{Con el modelo correcto y $P$ verdadera conocida, más sitios permiten recuperar el tiempo verdadero.}
+{\scriptsize\color{gris} Versión discreta para la exposición. El informe utiliza interpolación espectral e inversión numérica.}
+\fuente{§3.7; Proposición 5}
+\end{frame}
+
+\begin{frame}[t,shrink=3]{8. Saturación y limitaciones del reloj}
+\espacioteorico
+\begin{columns}[T,onlytextwidth]
+\column{.52\textwidth}
+\textbf{Pérdida de información ancestral}
+\[0<p(m)-p_\infty\leq(1-p_\infty)\lambda_2^m.\]
+Para tiempos grandes, las identidades esperadas son muy parecidas. Si $\widehat p\leq p_\infty$, no hay estimación finita por el criterio anterior.
+\begin{block}{Incertidumbre muestral}
+\[\operatorname{Var}(\widehat p)=\frac{p(m)(1-p(m))}{L}.\]
+Aumentar $L$ reduce la varianza de la identidad observada.
+\end{block}
+\column{.44\textwidth}
+\centering
+\begin{tikzpicture}[x=.09cm,y=3cm,>=Latex,font=\scriptsize]
+\draw[->,gris] (0,0)--(46,0) node[right] {$m$};
+\draw[->,gris] (0,0)--(0,1.12) node[above] {$p(m)$};
+\draw[naranja,dashed] (0,.25)--(45,.25);
+\node[left,naranja] at (0,.25) {$p_\infty$};
+\node[left] at (0,1) {1};
+\foreach \x in {0,...,45}{\fill[verde] (\x,{.25+.75*pow(.92,\x)}) circle[radius=.85pt];}
+\draw[<->,naranja,thick] (3,.85)--(6,.85);
+\draw[<->,naranja,thick] (22,.48)--(35,.48);
+\node[naranja] at (28,.58) {Mayor incertidumbre};
+\end{tikzpicture}
+\par\small Ejemplo ilustrativo: diferencias pequeñas en identidad pueden corresponder a muchos pasos.
+\end{columns}
+\idea{Más sitios reducen el error muestral, pero no eliminan la saturación ni corrigen los supuestos del modelo.}
+\fuente{§3.7 y §4.9; Proposición 4(b)}
 \end{frame}
 
 % ============================================================
@@ -515,22 +543,23 @@ Sólo interesan los extremos de las ramas: $X^{(1)}_{n_1}=\phi_{n_1}(Z,U_1)$, co
 \end{frame}
 
 % ------------------------------------------------------------
-\begin{frame}{Metodología}
+\begin{frame}[shrink=1]{Metodología}
 \centering
 \begin{tikzpicture}[
   st/.style={rectangle,rounded corners=3pt,draw=fondo,thick,fill=gen!8,text width=3.55cm,minimum height=1.45cm,align=center,font=\small},
   ar/.style={-{Stealth[length=2.5mm]},very thick,fondo!70},
   node distance=0.55cm]
-\node[st] (a) {\textbf{1. Conteos} $N^{(e)}$\\ humano vs.\ especie $e$\\ + prueba de Bowker};
+\node[st] (a) {\textbf{1. Conteos} $N^{(e)}$\\ humano vs.\ especie $e$};
 \node[st,right=of a] (b) {\textbf{2. Laplace}\\ $+1$ a todas las celdas si hay ceros};
 \node[st,right=of b] (c) {\textbf{3.} $\hat D=$ filas normalizadas $\approx P^{m}$, \ $m=2t/\Delta t$};
-\node[st,below=0.7cm of c] (d) {\textbf{4. Raíz} $\hat P=e^{\frac1m\log\hat D}$; recorte; \textbf{consenso} y $\pi$};
+\node[st,below=0.7cm of c] (d) {\textbf{4. Raíz} $\hat P^m\approx\hat D$; recorte; \textbf{consenso} y $\pi$};
 \node[st,left=of d,fill=mito!10] (e) {\textbf{5. Simulación} $\psi,\phi$ desde 27 Ma respetando el árbol};
 \node[st,left=of e,fill=mito!10] (f) {\textbf{6. Estimar $\hat t$}\\ identidad / MV, dejando una fuera; gen vs.\ mito};
 \draw[ar] (a)--(b); \draw[ar] (b)--(c); \draw[ar] (c)--(d); \draw[ar] (d)--(e); \draw[ar] (e)--(f);
 \end{tikzpicture}
 \vspace{0.6em}
 \begin{itemize}\small
+\item Resultados originales: interpolación espectral e inversión numérica, o máxima verosimilitud; no se recalcularon en pasos enteros.
 \item Diagnóstico de cada raíz: parte imaginaria descartada, entradas recortadas y error $\max|P^m-\hat D|$.
 \item Antes de estimar, para las 12 matrices de calibración: estocástica, irreducible, aperiódica, $\lambda_k>0$ reales, $\operatorname{cond}(V)\le10^{10}$ y $c_k\ge0$ ($\Rightarrow p$ decreciente).
 \end{itemize}
@@ -565,7 +594,7 @@ Sólo interesan los extremos de las ramas: $X^{(1)}_{n_1}=\phi_{n_1}(Z,U_1)$, co
 \midrule
 $\pi=(A,T,C,G)$ & $(0{,}324;0{,}232;0{,}325;0{,}119)$ & $(0{,}323;0{,}245;0{,}304;0{,}128)$ \\
 $\max|\pi P-\pi|$ & $\sim10^{-16}$ & $\sim10^{-16}$ \\
-$\lambda_2$ \ y \ $\tau=-1/\log\lambda_2$ & $0{,}99972$;\ $\approx352$ Ma & $0{,}99980$;\ $\approx505$ Ma \\
+$\lambda_2$ \ y \ $\tau=-\Delta t/\log\lambda_2$ & $0{,}99972$;\ $\approx352$ Ma & $0{,}99980$;\ $\approx505$ Ma \\
 $\max_i\dtv\big(P^{270}(i,\cdot),\pi\big)$ \ (27 Ma) & $0{,}68$ & $0{,}72$ \\
 Asimetría máx.\ del balance detallado & $0{,}13$ & $0{,}08$ \\
 \quad en transiciones $A\!\leftrightarrow\!G$ / $C\!\leftrightarrow\!T$ & $0{,}017$ / $0{,}000$ & $0{,}004$ / $0{,}008$ \\
@@ -677,28 +706,6 @@ Macaco & 27{,}0 & 17{,}1 \ ($-$37\%) & 20{,}9 \ ($-$23\%) \\
 \end{frame}
 
 % ------------------------------------------------------------
-\begin{frame}{Resultado 6: simetría de los conteos (Bowker)}
-\[
-X^2=\sum_{i<j}\frac{(N_{ij}-N_{ji})^2}{N_{ij}+N_{ji}}\ \overset{H_0}{\approx}\ \chi^2_{\rm gl},\qquad H_0:\ F_{ij}=F_{ji}\quad(\text{Bonferroni: }\alpha=0{,}005).
-\]
-\centering\small
-\begin{tabular}{lcccc l}
-\toprule
-Especie & $X^2$ (gl) gen & $p$ gen & $X^2$ (gl) mito & $p$ mito & Par dominante (mito) \\
-\midrule
-Chimpancé & 3{,}12 (5) & 0{,}68 & 20{,}39 (6) & \alert{0{,}0024} & $T\leftrightarrow C$ \ (381 / 471) \\
-Gorila & 1{,}67 (5) & 0{,}89 & 6{,}00 (6) & 0{,}42 & $T\leftrightarrow C$ \ (476 / 524) \\
-Orangután & 4{,}86 (6) & 0{,}56 & 51{,}47 (6) & \alert{$2\cdot10^{-9}$} & $T\leftrightarrow C$ \ (707 / 493) \\
-Gibón & 11{,}49 (6) & 0{,}074 & 24{,}78 (6) & \alert{$4\cdot10^{-4}$} & $T\leftrightarrow C$ \ (690 / 592) \\
-Macaco & 9{,}15 (6) & 0{,}17 & 15{,}86 (6) & 0{,}015 & $A\leftrightarrow G$ \ (307 / 370) \\
-\bottomrule
-\end{tabular}
-\vspace{0.5em}
-\begin{itemize}\small
-\item Gen: no se rechaza, pero con \textbf{poca potencia}. Mitocondria: se rechaza en 3 de 5.
-\item La asimetría está en las \textbf{transiciones} y cambia de signo entre linajes $\Rightarrow$ (H1) sólo aproximada; nada se concluye sobre (H3).
-\end{itemize}
-\end{frame}
 
 % ------------------------------------------------------------
 \begin{frame}{¿Por qué cae la tasa? Una explicación plausible}
@@ -714,7 +721,7 @@ Macaco & 9{,}15 (6) & 0{,}17 & 15{,}86 (6) & 0{,}015 & $A\leftrightarrow G$ \ (3
 \begin{block}{Otras fuentes posibles}\small
 \begin{itemize}
 \item errores en los tiempos de calibración;
-\item diferencias entre linajes (las detecta Bowker).
+\item diferencias entre linajes.
 \end{itemize}
 \end{block}
 \begin{alertblock}{No contrastado aún}\small
@@ -730,9 +737,9 @@ Requiere estimar tasas separadas por clase de sitios (p.\,ej.\ por posición del
 \begin{frame}{Conclusiones}
 \footnotesize
 \begin{enumerate}
-\item \textbf{Demostrado.} Con ancestro estacionario, $F=(P^n)^\top\Pi P^n$, que se reduce a $\Pi P^{2n}$ si $P$ es reversible. La identidad esperada $p(m)$ decrece estrictamente a $p_\infty=\sum\pi_i^2$ a velocidad $\lambda_2^m$ y el estimador del tiempo es consistente: \alert{reloj y saturación} en un mismo resultado.
-\item \textbf{Empírico.} La cadena estimada es estocástica, irreducible, aperiódica, casi reversible y con $\pi\neq\tfrac14$; la convergencia es lenta ($\tau\approx350$--$500$ Ma), por eso el reloj funciona a escala de primates.
-\item \textbf{Inmersión.} Real pero menor: 9 de 10 raíces exactas; sólo macaco--gen necesitó recorte.
+\item \textbf{Demostrado.} Con ancestro estacionario y ramas independientes con la misma $P$, $F=(P^n)^\top\Pi P^n$, que se reduce a $\Pi P^{2n}$ si $P$ es reversible. La identidad esperada $p(m)$ decrece estrictamente a $p_\infty=\sum\pi_i^2$ con error acotado por $(1-p_\infty)\lambda_2^m$ y el estimador del tiempo es consistente: \alert{reloj y saturación} en un mismo resultado.
+\item \textbf{Empírico.} La cadena estimada es estocástica, irreducible, aperiódica, casi reversible y con $\pi\neq\tfrac14(1,1,1,1)$; la convergencia es lenta ($\tau\approx350$--$500$ Ma), por lo que aún conserva información ancestral a escala de primates.
+\item \textbf{Calibración.} 9 de 10 raíces exactas; sólo macaco--gen necesitó recorte.
 \item \textbf{El modelo es coherente, los datos lo tensionan.} La simulación reproduce el modelo; el estimador es casi insesgado bajo el modelo; con datos reales los tiempos quedan \alert{comprimidos} (error 31\% gen, 18\% mito).
 \item \textbf{Más datos reducen el error de muestreo, no el de especificación}: la caída de la tasa persiste con $14\times$ más sitios.
 \end{enumerate}
@@ -779,7 +786,7 @@ Supuesto & Evidencia \\
 Propiedad de Markov (H1) & Se cumple en el modelo estándar (Tavaré, 1986); en el modelo covarión la base sola deja de ser markoviana (Tuffley y Steel, 1998). \\
 Homogeneidad temporal (H1) & Violaciones en 3.ª posición y divergencias profundas (Verbyla et al., 2013); tasas dependientes de la escala (Ho et al., 2005). \\
 Igual tasa en todos los sitios (H5) & Las tasas varían entre sitios (Yang, 1994). \\
-Estacionariedad y reversibilidad (H3, H4) & Se violan con frecuencia (Squartini y Arndt, 2008); Bowker no las contrasta. \\
+Estacionariedad y reversibilidad (H3, H4) & Se violan con frecuencia (Squartini y Arndt, 2008). \\
 Independencia entre sitios (H5) & Dependencia de contexto, CpG (Siepel y Haussler, 2004). \\
 Saturación & La razón transiciones/transversiones cae con la distancia (Brown et al., 1982; Duchêne et al., 2015). \\
 \bottomrule
@@ -796,13 +803,12 @@ Sumando en $j$ con $\sum_j\sqrt{\pi_j}\le2$ y dividiendo por 2:
 \dtv\big(P^m(i,\cdot),\pi\big)\le\frac{\lambda_2^m}{\sqrt{\pi_i}}.
 \]
 \vspace{0.3em}
-\textbf{Proposición 2, detalle.} $\Lambda^m=W^\top\Pi^{1/2}P^m\Pi^{-1/2}W\to W^\top\sqrt\pi\sqrt\pi^{\top}W=e_1e_1^\top$, porque $\sqrt\pi$ es la primera columna de $W$.
+\textbf{Proposición 3, detalle.} $\Lambda^m=W^\top\Pi^{1/2}P^m\Pi^{-1/2}W\to W^\top\sqrt\pi\sqrt\pi^{\top}W=e_1e_1^\top$, porque $\sqrt\pi$ es la primera columna de $W$.
 \end{frame}
 
 \begin{frame}[allowframebreaks]{Referencias principales}
 \scriptsize
 \begin{itemize}
-\item Bowker, A. H. (1948). A test for symmetry in contingency tables. \textit{JASA} 43, 572--574.
 \item Brown, W. M., George, M., Wilson, A. C. (1979). Rapid evolution of animal mitochondrial DNA. \textit{PNAS} 76, 1967--1971.
 \item Felsenstein, J. (1981). Evolutionary trees from DNA sequences: a maximum likelihood approach. \textit{J. Mol. Evol.} 17, 368--376.
 \item Häggström, O. (2002). \textit{Finite Markov Chains and Algorithmic Applications}. Cambridge University Press.
@@ -810,7 +816,6 @@ Sumando en $j$ con $\sum_j\sqrt{\pi_j}\le2$ y dividiendo por 2:
 \item Ho, S. Y. W. et al. (2005). Time dependency of molecular rate estimates. \textit{Mol. Biol. Evol.} 22, 1561--1568.
 \item Jukes, T. H., Cantor, C. R. (1969). Evolution of protein molecules. \textit{Mammalian Protein Metabolism}.
 \item Kimura, M. (1980). A simple method for estimating evolutionary rates of base substitutions. \textit{J. Mol. Evol.} 16, 111--120.
-\item Kingman, J. F. C. (1962). The imbedding problem for finite Markov chains. \textit{Z. Wahrscheinlichkeitstheorie} 1, 14--24.
 \item Kumar, S. et al. (2022). TimeTree 5. \textit{Mol. Biol. Evol.} 39, msac174.
 \item Reyes, A. et al. (1998). Asymmetrical directional mutation pressure in the mitochondrial genome of mammals. \textit{Mol. Biol. Evol.} 15, 957--966.
 \item Tavaré, S. (1986). Some probabilistic and statistical problems in the analysis of DNA sequences. AMS.
