@@ -1,0 +1,827 @@
+% ============================================================
+%  Modelamiento de divergencia de especies mediante cadenas de
+%  Markov finitas  --  Presentación integrada -- versión ajustada
+%  Compilar con:  pdflatex presentacion_markov.tex  (dos veces)
+%  Las imágenes se buscan en ./img/
+% ============================================================
+\documentclass[11pt,aspectratio=169]{beamer}
+
+\usetheme[progressbar=frametitle,numbering=fraction,block=fill]{metropolis}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\IfFileExists{spanish.ldf}{\usepackage[spanish,es-noshorthands,es-nodecimaldot]{babel}}{}
+\usepackage{amsmath,amssymb,mathtools,bm}
+\usepackage{booktabs,tabularx,multirow}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,decorations.pathreplacing}
+\usepackage{appendixnumberbeamer}
+\graphicspath{{img/}}
+
+% ---------- Colores (mismos que las gráficas) ----------
+\definecolor{gen}{HTML}{2A7DE1}      % MT-CYB
+\definecolor{mito}{HTML}{F37735}     % mitocondria completa
+\definecolor{unal}{HTML}{3B7A2A}
+\definecolor{fondo}{HTML}{23373B}
+\setbeamercolor{frametitle}{bg=fondo}
+\setbeamercolor{progress bar}{fg=mito,bg=mito!20}
+\setbeamercolor{alerted text}{fg=mito!90!black}
+\setbeamercolor{block title}{bg=gen!18,fg=fondo}
+\setbeamercolor{block body}{bg=gen!5}
+\setbeamercolor{block title alerted}{bg=mito!25,fg=fondo}
+\setbeamercolor{block body alerted}{bg=mito!6}
+\setbeamercolor{block title example}{bg=unal!20,fg=fondo}
+\setbeamercolor{block body example}{bg=unal!5}
+\setbeamertemplate{caption}{\raggedright\insertcaption\par}
+\setbeamertemplate{theorems}[numbered]
+
+% ---------- Entornos en español ----------
+\makeatletter
+\let\theorem\relax\let\endtheorem\relax
+\let\lemma\relax\let\endlemma\relax
+\let\corollary\relax\let\endcorollary\relax
+\let\definition\relax\let\enddefinition\relax
+\let\example\relax\let\endexample\relax
+\let\proof\relax\let\endproof\relax
+\makeatother
+\theoremstyle{plain}
+\newtheorem{teorema}{Teorema}
+\newtheorem{lema}{Lema}
+\newtheorem{proposicion}{Proposición}
+\newtheorem{corolario}{Corolario}
+\theoremstyle{definition}
+\newtheorem{definicion}{Definición}
+\newtheorem{ejemplo}{Ejemplo}
+\newenvironment{prueba}{\par\small\textit{Demostración.}\ }{\hfill$\blacksquare$\par}
+
+% ---------- Macros ----------
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\dtv}{d_{TV}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\uno}{\mathbf 1}
+\newcommand{\cgen}[1]{\textcolor{gen}{#1}}
+\newcommand{\cmito}[1]{\textcolor{mito}{#1}}
+
+
+% ---------- Estilos auxiliares del bloque teórico ajustado ----------
+\colorlet{verde}{unal}
+\colorlet{naranja}{mito!90!black}
+\colorlet{gris}{fondo!75}
+\newcommand{\prob}{\Prob}
+\newcommand{\idea}[1]{\par\vspace{2pt}\begin{beamercolorbox}[wd=\linewidth,sep=.6ex,rounded=true]{block body}\textbf{Interpretación.} #1\end{beamercolorbox}}
+\newcommand{\fuente}[1]{\par\vspace{2pt}{\tiny\color{gris} Informe del proyecto: #1.}}
+\newcommand{\espacioteorico}{\small\setlength{\abovedisplayskip}{4pt}\setlength{\belowdisplayskip}{4pt}\setlength{\abovedisplayshortskip}{3pt}\setlength{\belowdisplayshortskip}{3pt}}
+
+% ---------- Portada ----------
+\title{Modelamiento de divergencia de especies\\mediante cadenas de Markov finitas}
+\subtitle{El reloj molecular como cadena homogénea sobre $\{A,T,C,G\}$}
+\author{Cristian J. Pavez Hormazábal \and Camilo Chitivo Cerinza \and Sofía Salinas Rico}
+\institute{Cadenas de Markov y sus Aplicaciones -- 2026 II\\
+Departamento de Matemáticas, Universidad Nacional de Colombia}
+\date{Diciembre de 2026}
+\titlegraphic{\hfill\IfFileExists{img/logoverdeUNAL.png}{\includegraphics[height=1.5cm]{logoverdeUNAL.png}}{}}
+
+\begin{document}
+
+\maketitle
+
+% ============================================================
+\begin{frame}{Hoja de ruta}
+\begin{columns}[T]
+\column{0.5\textwidth}
+\begin{enumerate}
+\item Contexto biológico y pregunta
+\item El modelo: una cadena por sitio, dos linajes
+\item Resultados teóricos
+  \begin{itemize}\small
+  \item distribución conjunta $F=\Pi P^{2n}$
+  \item espectro y velocidad de olvido
+  \item identidad esperada y estimador del tiempo
+  \item calibración y saturación
+  \end{itemize}
+\end{enumerate}
+\column{0.5\textwidth}
+\begin{enumerate}\setcounter{enumi}{3}
+\item Implementación: estimación y simulación
+\item Resultados con datos de 6 primates
+  \begin{itemize}\small
+  \item $\pi\neq\tfrac14(1,1,1,1)$
+  \item el reloj: modelo vs.\ datos
+  \item sesgo, varianza, horizonte
+  \item gen vs.\ mitocondria completa
+  \end{itemize}
+\item Conclusiones
+\end{enumerate}
+\end{columns}
+\vfill
+{\small Notación y teoremas citados: Häggström (2002), \textit{Finite Markov Chains and Algorithmic Applications}, caps.~1--6.}
+\end{frame}
+
+% ============================================================
+\section{Contexto y pregunta}
+% ============================================================
+
+\begin{frame}[shrink=1]{El reloj molecular}
+\begin{columns}[c]
+\column{0.54\textwidth}
+\small
+\begin{itemize}
+\item \textbf{Zuckerkandl y Pauling (1965):} las diferencias entre moléculas homólogas crecen $\approx$ linealmente con el tiempo de divergencia.
+\item \textbf{Kimura (1968):} si casi todas las sustituciones son neutras, tasa de sustitución $\approx$ tasa de mutación $\approx$ constante.
+\item Herramienta estándar para \alert{datar divergencias} (TimeTree 5, Kumar et al., 2022).
+\end{itemize}
+\vspace{0.2em}
+\begin{alertblock}{Pregunta}\small
+Dos secuencias divergieron hace $n$ pasos de un ancestro común. ¿Cómo modelar el cambio en cada sitio y cómo estimar $n$ a partir de las diferencias observadas?
+\end{alertblock}
+\column{0.46\textwidth}
+\centering
+\includegraphics[width=\textwidth]{evolucion.png}\\[-0.2em]
+{\scriptsize Ilustración: divergencia del linaje humano dentro de los primates.}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{El objeto: el ADN como secuencia sobre un alfabeto finito}
+\begin{columns}[c]
+\column{0.42\textwidth}
+\centering
+\includegraphics[width=\textwidth]{rna_and_adn_composition.png}
+\column{0.56\textwidth}
+\begin{itemize}
+\item Espacio de estados $S=\{A,T,C,G\}$.
+\item \textbf{Purinas} $\{A,G\}$, \textbf{pirimidinas} $\{C,T\}$.
+\begin{itemize}\small
+\item \alert{transición}: dentro de la clase ($A\leftrightarrow G$, $C\leftrightarrow T$), mucho más frecuente;
+\item \textbf{transversión}: entre clases.
+\end{itemize}
+\item \textbf{ADN mitocondrial} de primates: evoluciona $\sim10\times$ más rápido que el nuclear (Brown et al., 1979) $\Rightarrow$ buena señal a escala de millones de años.
+\item Marcador: gen del \textbf{citocromo~\textit{b}} (MT-CYB).
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Datos: seis primates, humano como referencia}
+\begin{columns}[c]
+\column{0.55\textwidth}
+\centering\small
+\begin{tabular}{llr}
+\toprule
+Especie & Nombre científico & $t$ (Ma) \\
+\midrule
+Chimpancé & \textit{Pan troglodytes} & 6{,}5 \\
+Gorila & \textit{Gorilla gorilla} & 8{,}5 \\
+Orangután & \textit{Pongo abelii} & 14{,}0 \\
+Gibón & \textit{Nomascus leucogenys} & 18{,}5 \\
+Macaco & \textit{Macaca mulatta} & 27{,}0 \\
+\bottomrule
+\end{tabular}\\[0.4em]
+{\scriptsize $t$: divergencia con \textit{Homo sapiens} (TimeTree 5).}
+\column{0.43\textwidth}
+\textbf{Dos conjuntos de datos}
+\begin{itemize}
+\item \cgen{\textbf{Gen MT-CYB}}: $L=1.141$ pb.
+\item \cmito{\textbf{Mitocondria completa}}: $L=15.844$ pb ($\approx14\times$).
+\end{itemize}
+\vspace{0.3em}
+\begin{exampleblock}{¿Por qué dos?}\small
+Separar el error de \textbf{muestreo} (debe caer como $1/\sqrt L$) del error de \textbf{especificación} del modelo (no depende de $L$).
+\end{exampleblock}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{El modelo}
+% ============================================================
+
+\begin{frame}{Una cadena de Markov por sitio}
+\begin{columns}[c]
+\column{0.56\textwidth}
+\small
+Fijamos un sitio y un linaje; pasos de $\Delta t=0{,}1$ Ma. $X_k\in S$ es la base en el instante $k\Delta t$:
+\[
+\Prob(X_{k+1}=s_j\mid X_0,\dots,X_{k-1},X_k=s_i)=P_{ij}.
+\]
+\begin{itemize}
+\item \textbf{Homogeneidad} ($P$ no depende de $k$) $=$ formulación probabilística del \alert{reloj molecular}.
+\item Teorema 2.1: $\mu^{(k)}=\mu^{(0)}P^k$.
+\item Con el orden $(A,T,C,G)$ las transiciones ocupan la \textbf{antidiagonal} de $P$.
+\end{itemize}
+\column{0.42\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.8,transform shape,
+  base/.style={circle,draw=fondo,very thick,minimum size=11mm,font=\Large\bfseries},
+  ts/.style={-{Stealth[length=3mm]},very thick,mito},
+  tv/.style={-{Stealth[length=2.4mm]},thick,gen!70,dashed},
+  node distance=2.3cm]
+\node[base,fill=mito!15] (A) {A};
+\node[base,fill=mito!15,right=of A] (G) {G};
+\node[base,fill=gen!15,below=of A] (T) {T};
+\node[base,fill=gen!15,right=of T] (C) {C};
+\draw[ts] (A) to[bend left=15] (G); \draw[ts] (G) to[bend left=15] (A);
+\draw[ts] (T) to[bend left=15] (C); \draw[ts] (C) to[bend left=15] (T);
+\draw[tv] (A) to[bend left=12] (T); \draw[tv] (T) to[bend left=12] (A);
+\draw[tv] (G) to[bend left=12] (C); \draw[tv] (C) to[bend left=12] (G);
+\draw[tv] (A) -- (C); \draw[tv] (G) -- (T);
+\foreach \n in {A,G,T,C}{\draw[-{Stealth},thick,gray] (\n) edge[loop above,looseness=6,min distance=6mm] (\n);}
+\node[font=\scriptsize,mito,above=0.05 of $(A)!0.5!(G)$,yshift=3mm]{transiciones};
+\node[font=\scriptsize,gen,below=0.05 of $(T)!0.5!(C)$,yshift=-3mm]{transversiones (punteadas)};
+\end{tikzpicture}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Dos especies actuales: hipótesis}
+\begin{columns}[c]
+\column{0.42\textwidth}
+\centering
+% Árbol de los 6 primates (tiempos TimeTree); se resalta el par humano--orangután
+\begin{tikzpicture}[x=0.135cm,y=0.72cm,
+  br/.style={line width=0.8pt,fondo!80},
+  hx/.style={line width=2.2pt,gen},
+  hy/.style={line width=2.2pt,mito},
+  sp/.style={font=\scriptsize\itshape,anchor=west}]
+% x = 30 - t (Ma); y: 0 humano ... 5 macaco
+\def\yA{0.5}\def\yB{1.25}\def\yC{2.125}\def\yD{3.0625}\def\yE{4.03}
+% ramas base
+\draw[br] (23.5,0)--(30,0) (23.5,1)--(30,1) (23.5,0)--(23.5,1);
+\draw[br] (21.5,\yA)--(23.5,\yA) (21.5,2)--(30,2) (21.5,\yA)--(21.5,2);
+\draw[br] (16,\yB)--(21.5,\yB) (16,3)--(30,3) (16,\yB)--(16,3);
+\draw[br] (11.5,\yC)--(16,\yC) (11.5,4)--(30,4) (11.5,\yC)--(11.5,4);
+\draw[br] (3,\yD)--(11.5,\yD) (3,5)--(30,5) (3,\yD)--(3,5);
+\draw[br] (0,\yE)--(3,\yE);
+% linaje X (humano) y linaje Y (orangután) desde Z
+\draw[hx] (16,\yC)--(16,\yB)--(21.5,\yB)--(21.5,\yA)--(23.5,\yA)--(23.5,0)--(30,0);
+\draw[hy] (16,\yC)--(16,3)--(30,3);
+\fill[fondo] (16,\yC) circle (3.2pt);
+\node[font=\small\bfseries,anchor=south east] at (15.8,\yC+0.05) {$Z$};
+% nombres
+\node[sp,gen] at (30.3,0) {\textbf{Homo} \ $X$};
+\node[sp] at (30.3,1) {Pan};
+\node[sp] at (30.3,2) {Gorilla};
+\node[sp,mito] at (30.3,3) {\textbf{Pongo} \ $Y$};
+\node[sp] at (30.3,4) {Nomascus};
+\node[sp] at (30.3,5) {Macaca};
+% eje temporal
+\draw[fondo!70] (0,-0.6)--(30,-0.6);
+\foreach \t in {30,20,10,0}{\draw[fondo!70] (30-\t,-0.6)--(30-\t,-0.75) node[below,font=\tiny]{\t};}
+\node[font=\tiny] at (15,-1.55) {tiempo antes del presente (Ma)};
+\node[font=\tiny,gen,anchor=south] at (26.5,0) {$n$ pasos};
+\node[font=\tiny,mito,anchor=south] at (26.5,3) {$n$ pasos};
+\end{tikzpicture}\\[0.2em]
+{\scriptsize $Z$: ancestro común (no observado); cada especie se compara con el humano.}
+\column{0.56\textwidth}
+\small
+\begin{description}[(H6)]
+\item[(H1)] Cada linaje es una cadena homogénea con la \textbf{misma} $P$.
+\item[(H2)] Dado $Z$, los linajes evolucionan independientemente.
+\item[(H3)] $Z\sim\pi$, distribución estacionaria de $P$.
+\item[(H4)] $P$ es reversible respecto de $\pi$.
+\item[(H5)] Los $L$ sitios son copias i.i.d.\ del par $(X,Y)$.
+\item[(H6)] $P_{ii}>\tfrac12$ para todo $i$ (paso temporal corto).
+\end{description}
+\vspace{0.3em}
+Reloj: $n_1=n_2=n$. Con $\Delta t=0{,}1$ Ma, la probabilidad de cambio por paso es $\sim10^{-3}$, así que (H6) es inocua.
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{Resultados teóricos}
+
+\begin{frame}[t,shrink=1]{1. Propiedades de la cadena y equilibrio}
+\espacioteorico
+En cada sitio del ADN, $P$ modela un paso de duración $\Delta t=0{,}1$ Ma.
+\begin{columns}[T,onlytextwidth]
+\column{.53\textwidth}
+\textbf{Lema 1 y teorema de convergencia}
+\begin{itemize}
+\item $P_{ij}>0$ para todo $i,j$ $\Rightarrow$ irreducibilidad.
+\item $P_{ii}>0$ para todo $i$ $\Rightarrow$ aperiodicidad (H6 la garantiza).
+\item Si la cadena finita es irreducible, existe una única $\pi>0$ con $\pi P=\pi$.
+\end{itemize}
+\column{.43\textwidth}
+\begin{block}{Distribución límite}
+Si además es aperiódica,
+\[P^m(i,\cdot)\longrightarrow\pi.\]
+\end{block}
+\textbf{¿Equilibrio uniforme?}
+\[u=\tfrac14(1,1,1,1)\]
+$u$ es estacionaria si y solo si las columnas de $P$ también suman 1.
+\end{columns}
+\idea{A largo plazo se pierde información de la base ancestral. El equilibrio no tiene por qué ser uniforme; $Z\sim\pi$ es una hipótesis adicional.}
+\fuente{§3.2; Lema 1; Häggström, T. 5.1--5.3}
+\end{frame}
+
+\begin{frame}[t,shrink=1]{2. Reversibilidad: recorrer la cadena hacia atrás}
+\espacioteorico
+\begin{columns}[T,onlytextwidth]
+\column{.54\textwidth}
+\textbf{Balance detallado (H4)}
+\[\boxed{\pi_iP_{ij}=\pi_jP_{ji}}\]
+Con $\Pi=\operatorname{diag}(\pi)$:
+\[\Pi P=P^\top\Pi.\]
+\begin{itemize}
+\item Reversibilidad $\Rightarrow$ estacionariedad.
+\item La recíproca no es cierta en general.
+\item No se exige que $P$ sea simétrica.
+\end{itemize}
+\column{.42\textwidth}
+\textbf{Cadena invertida en equilibrio}
+\[\widetilde P=\Pi^{-1}P^\top\Pi.\]
+Si $P$ es reversible, $\widetilde P=P$.
+\begin{block}{Lema 2}
+La reversibilidad se conserva para todo $m\in\mathbb N_0$:
+\[\Pi P^m=(P^m)^\top\Pi.\]
+\end{block}
+\end{columns}
+\idea{El flujo de probabilidad entre dos bases se equilibra; el modelo hacia atrás es el mismo que hacia adelante.}
+\fuente{§3.3; Lema 2}
+\end{frame}
+
+\begin{frame}[t,shrink=4]{3. De un ancestro a dos especies actuales}
+\espacioteorico
+\begin{columns}[T,onlytextwidth]
+\column{.35\textwidth}
+\centering
+\begin{tikzpicture}[>=Latex, node distance=12mm, every node/.style={font=\small}]
+\node[draw=gris,rounded corners,fill=gris!8,inner sep=5pt] (z) at (0,1.8) {$Z\sim\pi$};
+\node[above=1mm of z,font=\scriptsize] {Ancestro no observado};
+\node[draw=verde,rounded corners,fill=verde!7,inner sep=5pt] (x) at (-1.25,0) {$X=s_i$};
+\node[draw=verde,rounded corners,fill=verde!7,inner sep=5pt] (y) at (1.25,0) {$Y=s_j$};
+\draw[->,thick,verde] (z) -- node[left] {$P^{n_1}$} (x);
+\draw[->,thick,verde] (z) -- node[right] {$P^{n_2}$} (y);
+\node[below=2mm of x,font=\scriptsize] {Humano};
+\node[below=2mm of y,font=\scriptsize] {Otra especie};
+\end{tikzpicture}
+\par\medskip\raggedright\small H1: misma $P$. H2: independencia condicional dado $Z$. H3: ancestro estacionario.
+\column{.61\textwidth}
+\textbf{Proposición 1: distribución conjunta}
+\[F_{ij}:=\prob(X=s_i,Y=s_j).\]
+Por probabilidad total e independencia condicional,
+\begin{align*}
+ F_{ij}&=\sum_{k=1}^4\prob(Z=s_k)\prob(X=s_i\mid Z=s_k)\\[-2pt]
+ &\hspace{2.2cm}\cdot\prob(Y=s_j\mid Z=s_k)\\
+ &=\sum_{k=1}^4\pi_k(P^{n_1})_{ki}(P^{n_2})_{kj}.
+\end{align*}
+\[\boxed{F=(P^{n_1})^\top\Pi P^{n_2}}\]
+\end{columns}
+\idea{Sumamos sobre todas las posibles bases ancestrales. No necesitamos observar las trayectorias evolutivas.}
+\fuente{§3.4; Proposición 1 (primera parte)}
+\end{frame}
+
+\begin{frame}[t,shrink=4]{4. Principio de la polea y calibración}
+\espacioteorico
+\textbf{Con reversibilidad (H4),} por el Lema 2:
+\[F=(P^{n_1})^\top\Pi P^{n_2}=\Pi P^{n_1}P^{n_2}=\Pi P^{n_1+n_2}.\]
+Si las ramas tienen $n$ pasos, $m=2n$ y $F_n=\Pi P^{2n}$.
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+\centering
+\begin{tikzpicture}[>=Latex, every node/.style={font=\small}]
+\node (x) at (0,0) {$X$};\node (z) at (1.6,.9) {$Z$};\node (y) at (3.2,0) {$Y$};
+\draw[->,thick,verde] (z)--node[above left] {$n$} (x);
+\draw[->,thick,verde] (z)--node[above right] {$n$} (y);
+\draw[->,thick,naranja] (x) -- node[below] {$2n$ pasos equivalentes} (y);
+\end{tikzpicture}
+\[D_{ij}:=\prob(Y=s_j\mid X=s_i)\]
+\[\boxed{D=\Pi^{-1}F_n=P^{2n}}\]
+\column{.47\textwidth}
+\textbf{De los datos a $D$}
+\begin{itemize}
+\item $N_{ij}$: número de sitios con el par $(s_i,s_j)$; $L=\sum_{ij}N_{ij}$.
+\item $F_n$ es simétrica y ambas marginales son $\pi$.
+\end{itemize}
+\[\widehat D_{ij}=\frac{N_{ij}}{\sum_l N_{il}}\quad\text{(fila no vacía).}\]
+\end{columns}
+\textbf{Calibración:} con $t$ conocido, $n=t/\Delta t$; buscamos una raíz estocástica $\widehat P$ tal que $\widehat P^{2n}\approx\widehat D$. Ejemplo: $t=6{,}5$ Ma $\Rightarrow n=65$, $2n=130$.
+\idea{Sin una calibración no se pueden identificar simultáneamente $P$ y $n$. La equivalencia de ramas no implica ascendencia directa.}
+\fuente{§3.4, §3.6 y §4.2; Corolario 1}
+\end{frame}
+
+\begin{frame}[t,shrink=1]{5. Estructura espectral y velocidad de olvido}
+\espacioteorico
+\begin{columns}[T,onlytextwidth]
+\column{.57\textwidth}
+Por reversibilidad, la matriz semejante a $P$,
+\[A=\Pi^{1/2}P\Pi^{-1/2}=W\Lambda W^\top,\]
+es simétrica y $W$ es ortogonal. Por tanto,
+\[P^m=\Pi^{-1/2}W\Lambda^mW^\top\Pi^{1/2}.\]
+\begin{block}{Proposición 3}
+Con irreducibilidad y H6 ($P_{ii}>1/2$):
+\[1=\lambda_1>\lambda_2\geq\lambda_3\geq\lambda_4>0.\]
+\end{block}
+\column{.39\textwidth}
+\centering
+\begin{tikzpicture}[x=.036cm,y=2.25cm,>=Latex,font=\scriptsize]
+\draw[->,gris] (0,0)--(105,0) node[right] {$m$};
+\draw[->,gris] (0,0)--(0,1.13) node[above] {$\lambda_2^m$};
+\draw[gris!30,dashed] (0,.5)--(100,.5);
+\node[left] at (0,1) {1};\node[left] at (0,0) {0};
+\foreach \x in {25,50,75,100}{\draw[gris] (\x,0)--(\x,-.025) node[below] {\x};}
+\foreach \x in {0,2,...,100}{\fill[verde] (\x,{pow(.95,\x)}) circle[radius=.65pt];}
+\foreach \x in {0,2,...,100}{\fill[naranja] (\x,{pow(.99,\x)}) circle[radius=.65pt];}
+\node[verde,anchor=west] at (18,.25) {$0{,}95$};
+\node[naranja,anchor=west] at (55,.66) {$0{,}99$};
+\end{tikzpicture}
+\par\small Ejemplo ilustrativo, no datos reales.
+\[d_{TV}(P^m(i,\cdot),\pi)\leq\frac{\lambda_2^m}{\sqrt{\pi_i}}\]
+\end{columns}
+\idea{Estocasticidad: $|\lambda_k|\leq1$; reversibilidad: reales; H6: positivos (Gershgorin); irreducibilidad y aperiodicidad: los demás son menores que 1. $\lambda_2$ controla el olvido más lento.}
+\fuente{§3.5; Lemas 3--4, Proposición 3 y Corolario 2}
+\end{frame}
+
+\begin{frame}[t,shrink=13]{6. Identidad esperada: el reloj molecular}
+\espacioteorico
+\begin{columns}[T,onlytextwidth]
+\column{.58\textwidth}
+\textbf{Probabilidad de coincidencia en un sitio}
+\[p(m)=\prob(X=Y)=\sum_i\pi_i(P^m)_{ii}=\tr(\Pi P^m).\]
+\textbf{Proposición 4.} Por la estructura espectral,
+\[p(m)=\sum_{k=1}^4 w_k\lambda_k^m,\qquad w_k=\sum_i\pi_iW_{ik}^2>0.\]
+Los pesos suman 1 y $w_1=\sum_i\pi_i^2$.
+\begin{block}{Monotonía estricta en pasos enteros}
+\[p(m)-p(m+1)=\sum_{k=2}^4 w_k\lambda_k^m(1-\lambda_k)>0.\]
+\end{block}
+\column{.38\textwidth}
+\centering
+\begin{tikzpicture}[x=.10cm,y=3cm,>=Latex,font=\scriptsize]
+\draw[->,gris] (0,0)--(39,0) node[right] {$m$};
+\draw[->,gris] (0,0)--(0,1.12) node[above] {$p(m)$};
+\node[left] at (0,1) {1};\node[left] at (0,0) {0};
+\draw[naranja,dashed] (0,.28)--(38,.28);
+\node[left,naranja] at (0,.28) {$p_\infty$};
+\foreach \x in {0,...,38}{\fill[verde] (\x,{.28+.72*pow(.88,\x)}) circle[radius=1pt];}
+\end{tikzpicture}
+\par\small Ejemplo ilustrativo.
+\[p(0)=1,\quad p(m)\to p_\infty=\sum_i\pi_i^2.\]
+\end{columns}
+\idea{Las potencias decrecen, no los valores propios. Cada número de pasos tiene una identidad esperada distinta.}
+\fuente{§3.7; Proposición 4, versión discreta}
+\end{frame}
+
+\begin{frame}[t,shrink=11]{7. Estimación del tiempo y consistencia}
+\espacioteorico
+Con $P$ calibrada, calculamos la proporción observada de sitios idénticos:
+\[\widehat p=\frac{1}{L}\sum_{\ell=1}^L\mathbf1_{\{X_\ell=Y_\ell\}}=\frac{\tr(N)}{L}.\]
+\begin{columns}[T,onlytextwidth]
+\column{.49\textwidth}
+\begin{block}{Estimador en pasos enteros}
+Si $\widehat p>p_\infty$, buscamos
+\[\widehat n\in\underset{n\in\mathbb N_0}{\arg\min}\,|p(2n)-\widehat p|.\]
+En caso de empate, elegimos el menor $n$.
+\[\boxed{\widehat t=\widehat n\Delta t}.\]
+\end{block}
+\column{.47\textwidth}
+\textbf{Consistencia (adaptación de Prop. 5)}
+Por H5, los indicadores son i.i.d. Bernoulli de parámetro $p(2n)$.
+\[\widehat p\xrightarrow[L\to\infty]{\prob}p(2n).\]
+La monotonía estricta separa el valor verdadero de sus vecinos. Por ello,
+\[\prob(\widehat n=n)\longrightarrow1.\]
+\end{columns}
+\idea{Con el modelo correcto y $P$ verdadera conocida, más sitios permiten recuperar el tiempo verdadero.}
+{\scriptsize\color{gris} Versión discreta para la exposición. El informe utiliza interpolación espectral e inversión numérica.}
+\fuente{§3.7; Proposición 5}
+\end{frame}
+
+\begin{frame}[t,shrink=3]{8. Saturación y limitaciones del reloj}
+\espacioteorico
+\begin{columns}[T,onlytextwidth]
+\column{.52\textwidth}
+\textbf{Pérdida de información ancestral}
+\[0<p(m)-p_\infty\leq(1-p_\infty)\lambda_2^m.\]
+Para tiempos grandes, las identidades esperadas son muy parecidas. Si $\widehat p\leq p_\infty$, no hay estimación finita por el criterio anterior.
+\begin{block}{Incertidumbre muestral}
+\[\operatorname{Var}(\widehat p)=\frac{p(m)(1-p(m))}{L}.\]
+Aumentar $L$ reduce la varianza de la identidad observada.
+\end{block}
+\column{.44\textwidth}
+\centering
+\begin{tikzpicture}[x=.09cm,y=3cm,>=Latex,font=\scriptsize]
+\draw[->,gris] (0,0)--(46,0) node[right] {$m$};
+\draw[->,gris] (0,0)--(0,1.12) node[above] {$p(m)$};
+\draw[naranja,dashed] (0,.25)--(45,.25);
+\node[left,naranja] at (0,.25) {$p_\infty$};
+\node[left] at (0,1) {1};
+\foreach \x in {0,...,45}{\fill[verde] (\x,{.25+.75*pow(.92,\x)}) circle[radius=.85pt];}
+\draw[<->,naranja,thick] (3,.85)--(6,.85);
+\draw[<->,naranja,thick] (22,.48)--(35,.48);
+\node[naranja] at (28,.58) {Mayor incertidumbre};
+\end{tikzpicture}
+\par\small Ejemplo ilustrativo: diferencias pequeñas en identidad pueden corresponder a muchos pasos.
+\end{columns}
+\idea{Más sitios reducen el error muestral, pero no eliminan la saturación ni corrigen los supuestos del modelo.}
+\fuente{§3.7 y §4.9; Proposición 4(b)}
+\end{frame}
+
+% ============================================================
+\section{Implementación}
+% ============================================================
+
+\begin{frame}{Simulación: funciones de iniciación y actualización}
+(Häggström, cap.~3) Con $U_0,U_1,\dots$ i.i.d.\ $\mathcal U[0,1]$:
+\[
+\psi_\mu(x)=s_i\ \text{si } x\in\Big[\textstyle\sum_{l<i}\mu_l,\sum_{l\le i}\mu_l\Big),\qquad
+\phi(s_i,x)=s_j\ \text{si } x\in\Big[\textstyle\sum_{l<j}P_{il},\sum_{l\le j}P_{il}\Big).
+\]
+$X_0=\psi_\mu(U_0)$, $X_{k+1}=\phi(X_k,U_{k+1})$ es Markov$(\mu,P)$.
+\vspace{0.3em}
+
+\textbf{Un sitio, dos especies}
+\[
+Z=\psi_\pi(U_0),\qquad
+X^{(1)}_k=\phi\big(X^{(1)}_{k-1},U_k\big),\qquad
+X^{(2)}_k=\phi\big(X^{(2)}_{k-1},U'_k\big).
+\]
+Números independientes por rama $\Rightarrow$ (H1)--(H3) por construcción; independientes por sitio $\Rightarrow$ (H5).
+\begin{block}{Atajo}\small
+Sólo interesan los extremos de las ramas: $X^{(1)}_{n_1}=\phi_{n_1}(Z,U_1)$, con $\phi_{n_1}$ la función de actualización de $P^{n_1}$.
+\end{block}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}[shrink=1]{Metodología}
+\centering
+\begin{tikzpicture}[
+  st/.style={rectangle,rounded corners=3pt,draw=fondo,thick,fill=gen!8,text width=3.55cm,minimum height=1.45cm,align=center,font=\small},
+  ar/.style={-{Stealth[length=2.5mm]},very thick,fondo!70},
+  node distance=0.55cm]
+\node[st] (a) {\textbf{1. Conteos} $N^{(e)}$\\ humano vs.\ especie $e$};
+\node[st,right=of a] (b) {\textbf{2. Laplace}\\ $+1$ a todas las celdas si hay ceros};
+\node[st,right=of b] (c) {\textbf{3.} $\hat D=$ filas normalizadas $\approx P^{m}$, \ $m=2t/\Delta t$};
+\node[st,below=0.7cm of c] (d) {\textbf{4. Raíz} $\hat P^m\approx\hat D$; recorte; \textbf{consenso} y $\pi$};
+\node[st,left=of d,fill=mito!10] (e) {\textbf{5. Simulación} $\psi,\phi$ desde 27 Ma respetando el árbol};
+\node[st,left=of e,fill=mito!10] (f) {\textbf{6. Estimar $\hat t$}\\ identidad / MV, dejando una fuera; gen vs.\ mito};
+\draw[ar] (a)--(b); \draw[ar] (b)--(c); \draw[ar] (c)--(d); \draw[ar] (d)--(e); \draw[ar] (e)--(f);
+\end{tikzpicture}
+\vspace{0.6em}
+\begin{itemize}\small
+\item Resultados originales: interpolación espectral e inversión numérica, o máxima verosimilitud; no se recalcularon en pasos enteros.
+\item Diagnóstico de cada raíz: parte imaginaria descartada, entradas recortadas y error $\max|P^m-\hat D|$.
+\item Antes de estimar, para las 12 matrices de calibración: estocástica, irreducible, aperiódica, $\lambda_k>0$ reales, $\operatorname{cond}(V)\le10^{10}$ y $c_k\ge0$ ($\Rightarrow p$ decreciente).
+\end{itemize}
+\end{frame}
+
+% ============================================================
+\section{Resultados}
+% ============================================================
+
+\begin{frame}{Resultado 1: la distribución estacionaria no es $\tfrac14$}
+\begin{columns}[c]
+\column{0.54\textwidth}
+\includegraphics[width=\textwidth]{figura1.png}
+\column{0.44\textwidth}\footnotesize
+\begin{itemize}
+\item $\pi\approx(0{,}32;\,0{,}24;\,0{,}31;\,0{,}12)$ en $(A,T,C,G)$; $\dtv(\pi,u)=0{,}13$--$0{,}15$.
+\item $P$ \textbf{no} es doblemente estocástica: entrada/salida $\approx2$ en $A$, $\approx0{,}4$ en $G$.
+\item Composición humana vs.\ $\tfrac14$: $\chi^2$ con $p\sim10^{-26}$ (gen), $10^{-291}$ (mito).
+\item Mecanismo: desaminación en la cadena pesada durante la replicación (Reyes et al., 1998).
+\end{itemize}
+\end{columns}
+\vspace{0.1em}
+{\footnotesize\textbf{Salvedad:} que $\pi$ se parezca a la composición observada \alert{no} es evidencia independiente ni contrasta (H3). Conclusión: Jukes--Cantor no es adecuado; sí HKY o GTR.}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Propiedades de la matriz consenso}
+\centering\footnotesize
+\begin{tabular}{lcc}
+\toprule
+ & \cgen{MT-CYB} & \cmito{Mitocondria completa} \\
+\midrule
+$\pi=(A,T,C,G)$ & $(0{,}324;0{,}232;0{,}325;0{,}119)$ & $(0{,}323;0{,}245;0{,}304;0{,}128)$ \\
+$\max|\pi P-\pi|$ & $\sim10^{-16}$ & $\sim10^{-16}$ \\
+$\lambda_2$ \ y \ $\tau=-\Delta t/\log\lambda_2$ & $0{,}99972$;\ $\approx352$ Ma & $0{,}99980$;\ $\approx505$ Ma \\
+$\max_i\dtv\big(P^{270}(i,\cdot),\pi\big)$ \ (27 Ma) & $0{,}68$ & $0{,}72$ \\
+Asimetría máx.\ del balance detallado & $0{,}13$ & $0{,}08$ \\
+\quad en transiciones $A\!\leftrightarrow\!G$ / $C\!\leftrightarrow\!T$ & $0{,}017$ / $0{,}000$ & $0{,}004$ / $0{,}008$ \\
+\bottomrule
+\end{tabular}
+\vspace{0.6em}
+\begin{itemize}\small
+\item Estocástica, irreducible y aperiódica $\Rightarrow$ T.\,5.1--5.3 aplican.
+\item Convergencia \textbf{muy lenta}: a 27 Ma la distancia a $\pi$ es aún $0{,}7$ $\Rightarrow$ la base ancestral sigue siendo informativa y \alert{el reloj puede funcionar}.
+\item Aproximadamente reversible (sobre todo en transiciones): justifica usar $\tr(\Pi P^{2n})$, cuyo error frente a la fórmula exacta de dos ramas es $\le4\cdot10^{-4}$.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Resultado 2: el reloj --- modelo vs.\ datos}
+\begin{columns}[c]
+\column{0.58\textwidth}
+\includegraphics[width=\textwidth]{figura2.png}
+\column{0.40\textwidth}\footnotesize
+\textbf{¿La simulación implementa el modelo?} Sí: $\dtv(F^{\rm sim},F_n)=0{,}002$--$0{,}004$ en los 10 casos.
+\vspace{0.2em}
+
+\textbf{¿El modelo reproduce los datos?} No del todo:
+\begin{itemize}
+\item especies cercanas: \alert{más} cambios de los predichos;
+\item especies lejanas: \alert{menos}.
+\end{itemize}
+Dentro del IP 95\%: gorila y orangután (gen); sólo orangután (mito).\\[0.3em]
+Con más datos el patrón es \textbf{más nítido}, no desaparece.
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Resultado 3: tiempos estimados dejando una especie fuera}
+\begin{columns}[c]
+\column{0.42\textwidth}
+\centering
+\includegraphics[width=0.95\textwidth]{figura3.png}
+\column{0.56\textwidth}
+\centering\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+Especie & $t$ & $\hat t$ \cgen{gen} & $\hat t$ \cmito{mito} \\
+\midrule
+Chimpancé & 6{,}5 & 10{,}1 \ (+56\%) & 8{,}2 \ (+26\%) \\
+Gorila & 8{,}5 & 10{,}3 \ (+21\%) & 10{,}4 \ (+22\%) \\
+Orangután & 14{,}0 & 12{,}1 \ ($-$13\%) & 14{,}2 \ (+2\%) \\
+Gibón & 18{,}5 & 13{,}3 \ ($-$28\%) & 15{,}4 \ ($-$17\%) \\
+Macaco & 27{,}0 & 17{,}1 \ ($-$37\%) & 20{,}9 \ ($-$23\%) \\
+\bottomrule
+\end{tabular}
+\vspace{0.3em}
+\begin{itemize}\footnotesize
+\item \alert{Compresión hacia el centro}: recientes sobreestimados, antiguos subestimados.
+\item Error medio: 31\% (gen) $\to$ 18\% (mito).
+\item Barras de $\pm1{,}96$ DE de muestreo alcanzan $\hat t=t$ sólo en 2 de 10 casos.
+\item Máxima verosimilitud da lo mismo.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Tiempo real frente a tiempo simulado}
+\centering
+\includegraphics[width=0.74\textwidth]{figura4.png}
+\vspace{-0.2em}
+\begin{itemize}\small
+\item En el mundo simulado el estimador \textbf{recupera} $t$ (sesgo $<0{,}1$ Ma gen, $<0{,}3$ Ma mito).
+\item Los datos reales caen fuera del IP 95\% en 3/5 (gen) y 4/5 (mito), siempre con el mismo signo $\Rightarrow$ el error es de \alert{modelo}, no de muestreo.
+\end{itemize}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Resultado 4: sesgo, varianza y horizonte (modelo cierto)}
+\centering
+\includegraphics[width=0.74\textwidth]{figura4ab.png}
+\vspace{-0.2em}
+\begin{columns}[T]
+\column{0.5\textwidth}\footnotesize
+\begin{itemize}
+\item Sesgo $<1\%$ de $t$ entre 3 y 100 Ma (gen), $<0{,}5\%$ hasta 400 Ma (mito).
+\item DE simulada $\approx$ método delta hasta $\sim$100 Ma (gen) y $\sim$400 Ma (mito).
+\end{itemize}
+\column{0.5\textwidth}\footnotesize
+\begin{itemize}
+\item DER en \textbf{forma de U}: pocas diferencias a $t$ corto; saturación a $t$ largo.
+\item Horizonte (DER $\le10\%$): \cgen{\textbf{119 Ma}} gen, \cmito{\textbf{788 Ma}} mito (propiedad del modelo, no validación biológica).
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Resultado 5: más datos reducen la varianza, no el sesgo}
+\centering
+\includegraphics[width=0.78\textwidth]{figura5ab.png}
+\vspace{-0.2em}
+\begin{columns}[T]
+\column{0.5\textwidth}\footnotesize
+\begin{itemize}
+\item CV de $\hat P$ baja $2{,}3$--$3{,}6\times$ (teórico $\sqrt{14}\approx3{,}7$). La mitocondria no necesita Laplace ni recortes.
+\item El bootstrap \textbf{original} subestima la incertidumbre de transiciones con conteo $0$.
+\end{itemize}
+\column{0.5\textwidth}\footnotesize
+\begin{itemize}
+\item La tasa por linaje \alert{cae con la profundidad} de la calibración: $0{,}0107\to0{,}0047$ (gen), $0{,}0070\to0{,}0046$ (mito) sust./sitio/Ma.
+\item Con $14\times$ datos persiste $\Rightarrow$ no es ruido.
+\end{itemize}
+\end{columns}
+\end{frame}
+
+% ------------------------------------------------------------
+
+% ------------------------------------------------------------
+\begin{frame}{¿Por qué cae la tasa? Una explicación plausible}
+\begin{columns}[c]
+\column{0.55\textwidth}
+\begin{itemize}
+\item Violación de \textbf{(H5)}: las tasas varían entre sitios (Yang, 1994).
+\item Los sitios rápidos (p.\,ej.\ 3.ª posición del codón) se \alert{saturan pronto}; los lentos siguen cambiando.
+\item Una mezcla $\sum_r\omega_rP_r^{\,n}$ de cadenas con velocidades distintas \textbf{no} es, en general, de la forma $P^n$ para una única $P$.
+\item Resultado: la divergencia crece más despacio que lo que predice una cadena homogénea $\Rightarrow$ tasa aparente decreciente (Ho et al., 2005).
+\end{itemize}
+\column{0.43\textwidth}
+\begin{block}{Otras fuentes posibles}\small
+\begin{itemize}
+\item errores en los tiempos de calibración;
+\item diferencias entre linajes.
+\end{itemize}
+\end{block}
+\begin{alertblock}{No contrastado aún}\small
+Requiere estimar tasas separadas por clase de sitios (p.\,ej.\ por posición del codón, o un modelo $+\Gamma$).
+\end{alertblock}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\section{Conclusiones}
+% ============================================================
+
+\begin{frame}{Conclusiones}
+\footnotesize
+\begin{enumerate}
+\item \textbf{Demostrado.} Con ancestro estacionario y ramas independientes con la misma $P$, $F=(P^n)^\top\Pi P^n$, que se reduce a $\Pi P^{2n}$ si $P$ es reversible. La identidad esperada $p(m)$ decrece estrictamente a $p_\infty=\sum\pi_i^2$ con error acotado por $(1-p_\infty)\lambda_2^m$ y el estimador del tiempo es consistente: \alert{reloj y saturación} en un mismo resultado.
+\item \textbf{Empírico.} La cadena estimada es estocástica, irreducible, aperiódica, casi reversible y con $\pi\neq\tfrac14(1,1,1,1)$; la convergencia es lenta ($\tau\approx350$--$500$ Ma), por lo que aún conserva información ancestral a escala de primates.
+\item \textbf{Calibración.} 9 de 10 raíces exactas; sólo macaco--gen necesitó recorte.
+\item \textbf{El modelo es coherente, los datos lo tensionan.} La simulación reproduce el modelo; el estimador es casi insesgado bajo el modelo; con datos reales los tiempos quedan \alert{comprimidos} (error 31\% gen, 18\% mito).
+\item \textbf{Más datos reducen el error de muestreo, no el de especificación}: la caída de la tasa persiste con $14\times$ más sitios.
+\end{enumerate}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}{Mensaje final y trabajo futuro}
+\begin{alertblock}{En una frase}
+Una cadena de Markov finita y homogénea sobre $\{A,T,C,G\}$ explica \textbf{por qué} funciona el reloj molecular y \textbf{dónde} se rompe (saturación, $\lambda_2^m$); con datos reales el reloj funciona sólo de forma aproximada, y la limitación principal está en los \textbf{supuestos}, no en la cantidad de datos.
+\end{alertblock}
+\vspace{0.4em}
+\begin{exampleblock}{Trabajo futuro}
+\begin{itemize}
+\item Tasas heterogéneas entre sitios: mezclas de cadenas, modelo $+\Gamma$, partición por posición del codón.
+\item Orientar las sustituciones con un grupo externo para medir la dirección de las mutaciones.
+\item Modelos no estacionarios: distancias LogDet y de Barry--Hartigan.
+\end{itemize}
+\end{exampleblock}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}[standout]
+\begin{columns}[c]
+\column{0.34\textwidth}\centering
+\includegraphics[height=0.62\textheight]{piolin_gracias.jpg}
+\column{0.28\textwidth}\centering
+¡Gracias!\\[0.8em]
+{\normalsize ¿Preguntas?}
+\column{0.34\textwidth}\centering
+\includegraphics[height=0.62\textheight]{piolin_thankyou.jpg}
+\end{columns}
+\end{frame}
+
+% ============================================================
+\appendix
+% ============================================================
+
+\begin{frame}{Respaldo: supuestos del modelo y literatura}
+\scriptsize
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.4cm}>{\raggedright\arraybackslash}X}
+\toprule
+Supuesto & Evidencia \\
+\midrule
+Propiedad de Markov (H1) & Se cumple en el modelo estándar (Tavaré, 1986); en el modelo covarión la base sola deja de ser markoviana (Tuffley y Steel, 1998). \\
+Homogeneidad temporal (H1) & Violaciones en 3.ª posición y divergencias profundas (Verbyla et al., 2013); tasas dependientes de la escala (Ho et al., 2005). \\
+Igual tasa en todos los sitios (H5) & Las tasas varían entre sitios (Yang, 1994). \\
+Estacionariedad y reversibilidad (H3, H4) & Se violan con frecuencia (Squartini y Arndt, 2008). \\
+Independencia entre sitios (H5) & Dependencia de contexto, CpG (Siepel y Haussler, 2004). \\
+Saturación & La razón transiciones/transversiones cae con la distancia (Brown et al., 1982; Duchêne et al., 2015). \\
+\bottomrule
+\end{tabularx}
+\end{frame}
+
+\begin{frame}{Respaldo: velocidad de convergencia (Corolario 2)}
+Del Lema 3, el término $k=1$ vale $\pi_j$. Por Cauchy--Schwarz (filas de $W$ unitarias):
+\[
+|(P^m)_{ij}-\pi_j|\le\sqrt{\tfrac{\pi_j}{\pi_i}}\;\lambda_2^m\sum_{k\ge2}|W_{ik}||W_{jk}|\le\sqrt{\tfrac{\pi_j}{\pi_i}}\;\lambda_2^m.
+\]
+Sumando en $j$ con $\sum_j\sqrt{\pi_j}\le2$ y dividiendo por 2:
+\[
+\dtv\big(P^m(i,\cdot),\pi\big)\le\frac{\lambda_2^m}{\sqrt{\pi_i}}.
+\]
+\vspace{0.3em}
+\textbf{Proposición 3, detalle.} $\Lambda^m=W^\top\Pi^{1/2}P^m\Pi^{-1/2}W\to W^\top\sqrt\pi\sqrt\pi^{\top}W=e_1e_1^\top$, porque $\sqrt\pi$ es la primera columna de $W$.
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Referencias principales}
+\scriptsize
+\begin{itemize}
+\item Brown, W. M., George, M., Wilson, A. C. (1979). Rapid evolution of animal mitochondrial DNA. \textit{PNAS} 76, 1967--1971.
+\item Felsenstein, J. (1981). Evolutionary trees from DNA sequences: a maximum likelihood approach. \textit{J. Mol. Evol.} 17, 368--376.
+\item Häggström, O. (2002). \textit{Finite Markov Chains and Algorithmic Applications}. Cambridge University Press.
+\item Higham, N. J., Lin, L. (2011). On $p$th roots of stochastic matrices. \textit{Linear Algebra Appl.} 435, 448--463.
+\item Ho, S. Y. W. et al. (2005). Time dependency of molecular rate estimates. \textit{Mol. Biol. Evol.} 22, 1561--1568.
+\item Jukes, T. H., Cantor, C. R. (1969). Evolution of protein molecules. \textit{Mammalian Protein Metabolism}.
+\item Kimura, M. (1980). A simple method for estimating evolutionary rates of base substitutions. \textit{J. Mol. Evol.} 16, 111--120.
+\item Kumar, S. et al. (2022). TimeTree 5. \textit{Mol. Biol. Evol.} 39, msac174.
+\item Reyes, A. et al. (1998). Asymmetrical directional mutation pressure in the mitochondrial genome of mammals. \textit{Mol. Biol. Evol.} 15, 957--966.
+\item Tavaré, S. (1986). Some probabilistic and statistical problems in the analysis of DNA sequences. AMS.
+\item Verbyla, K. L. et al. (2013). The embedding problem for Markov models of nucleotide substitution. \textit{PLoS ONE} 8, e69187.
+\item Yang, Z. (1994). ML phylogenetic estimation with variable rates over sites. \textit{J. Mol. Evol.} 39, 306--314.
+\end{itemize}
+\end{frame}
+
+\end{document}

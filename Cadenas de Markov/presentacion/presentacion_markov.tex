@@ -124,23 +124,24 @@ Departamento de Matemáticas, Universidad Nacional de Colombia}
 \section{Contexto y pregunta}
 % ============================================================
 
-\begin{frame}[shrink=1]{El reloj molecular}
+\begin{frame}[shrink=12]{El reloj molecular}
 \begin{columns}[c]
 \column{0.54\textwidth}
-\small
+\footnotesize
 \begin{itemize}
 \item \textbf{Zuckerkandl y Pauling (1965):} las diferencias entre moléculas homólogas crecen $\approx$ linealmente con el tiempo de divergencia.
 \item \textbf{Kimura (1968):} si casi todas las sustituciones son neutras, tasa de sustitución $\approx$ tasa de mutación $\approx$ constante.
 \item Herramienta estándar para \alert{datar divergencias} (TimeTree 5, Kumar et al., 2022).
+\item \textbf{Nuestro modelo es en tiempo discreto:} pasos de $\Delta t=0{,}1$ Ma, de modo que $t$ Ma $\leftrightarrow$ $n=t/\Delta t$ pasos (p.\,ej.\ 6,5 Ma $\to$ 65 pasos).
 \end{itemize}
 \vspace{0.2em}
-\begin{alertblock}{Pregunta}\small
+\begin{alertblock}{Pregunta}\footnotesize
 Dos secuencias divergieron hace $n$ pasos de un ancestro común. ¿Cómo modelar el cambio en cada sitio y cómo estimar $n$ a partir de las diferencias observadas?
 \end{alertblock}
 \column{0.46\textwidth}
 \centering
-\includegraphics[width=\textwidth]{evolucion.png}\\[-0.2em]
-{\scriptsize Ilustración: divergencia del linaje humano dentro de los primates.}
+\includegraphics[width=\textwidth]{arbol_primates.jpg}\\[-0.2em]
+{\scriptsize Ilustración: árbol evolutivo de los primates.}
 \end{columns}
 \end{frame}
 
@@ -285,7 +286,7 @@ Fijamos un sitio y un linaje; pasos de $\Delta t=0{,}1$ Ma. $X_k\in S$ es la bas
 \item[(H6)] $P_{ii}>\tfrac12$ para todo $i$ (paso temporal corto).
 \end{description}
 \vspace{0.3em}
-Reloj: $n_1=n_2=n$. Con $\Delta t=0{,}1$ Ma, la probabilidad de cambio por paso es $\sim10^{-3}$, así que (H6) es inocua.
+Reloj: $n_1=n_2=n$. (H6) \textbf{no le quita generalidad al modelo}: con $\Delta t=0{,}1$ Ma, $P_{ii}\approx0{,}999$ (cambio por paso $\sim10^{-3}$), muy por encima de $\tfrac12$.
 \end{columns}
 \end{frame}
 
