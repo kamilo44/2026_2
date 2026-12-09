@@ -1,0 +1,226 @@
+\section{Resultados}
+% ============================================================
+
+% ------------------------------------------------------------
+\begin{frame}[t,shrink=3]{R1. El equilibrio no es uniforme}
+\espacioteorico
+\begin{columns}[T,onlytextwidth]
+\column{.50\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figura1.png}
+\par\smallskip\raggedright
+\textbf{Predicción teórica (diap.~1).}
+\[u=\tfrac14\uno^\top\ \text{estacionaria}\iff\sum_iP_{ij}=1\ \ \forall j.\]
+\column{.46\textwidth}
+\textbf{Lo observado} (matriz consenso)
+\[\boxed{\pi\approx(0{,}32;\,0{,}24;\,0{,}31;\,0{,}12)}\ \ (A,T,C,G)\]
+\begin{itemize}
+\item $\dtv(\pi,u)=0{,}15$ (gen) y $0{,}13$ (mito).
+\item Flujo entrante/saliente $\sum_{i\ne j}P_{ij}/(1-P_{jj})$: $\approx2$ en $A$, $1{,}2$--$1{,}4$ en $C$, $0{,}74$--$0{,}81$ en $T$, $0{,}37$--$0{,}40$ en $G$.
+\item Composición humana frente a $u$: $\chi^2$ con $p\approx10^{-26}$ (gen) y $10^{-291}$ (mito).
+\end{itemize}
+\begin{block}{Mecanismo conocido}
+Desaminación de la cadena pesada durante la replicación del ADNmt (Reyes et al., 1998).
+\end{block}
+\end{columns}
+\idea{$P$ no es doblemente estocástica, así que $\pi\neq u$: Jukes--Cantor no es adecuado y se requieren frecuencias libres (HKY, GTR). El parecido entre $\pi$ y la composición observada no contrasta (H3).}
+\fuente{§5.1; Figura 1}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}[t,shrink=3]{R2. La matriz estimada cumple las hipótesis de la teoría}
+\espacioteorico
+\centering\footnotesize
+\begin{tabular}{lcc}
+\toprule
+ & \cgen{MT-CYB} & \cmito{Mitocondria completa} \\
+\midrule
+Estocástica, irreducible, aperiódica & sí & sí \\
+$\max|\pi P-\pi|$ & $\sim10^{-16}$ & $\sim10^{-16}$ \\
+$\lambda_2$ \ y \ $\tau=-\Delta t/\log\lambda_2$ & $0{,}99972$;\ $\approx352$ Ma & $0{,}99980$;\ $\approx505$ Ma \\
+$\max_i\dtv\big(P^{270}(i,\cdot),\pi\big)$ \ (27 Ma) & $0{,}68$ & $0{,}72$ \\
+Asimetría máx.\ del balance detallado & $0{,}13$ & $0{,}08$ \\
+\quad en transiciones $A\!\leftrightarrow\!G$ / $C\!\leftrightarrow\!T$ & $0{,}017$ / $0{,}000$ & $0{,}004$ / $0{,}008$ \\
+\bottomrule
+\end{tabular}
+\par\medskip\raggedright\small
+\begin{columns}[T,onlytextwidth]
+\column{.50\textwidth}
+\textbf{Verificación numérica (12 matrices de calibración)}
+\begin{itemize}
+\item Valores propios reales y positivos: $\lambda_{\min}\in[0{,}9982;\,0{,}9988]$ $\Rightarrow$ hipótesis de la Prop.~3.
+\item $\operatorname{cond}(V)\le1{,}71$ y pesos espectrales $c_k\ge0{,}16>0$ $\Rightarrow$ $p(m)$ estrictamente decreciente (Prop.~4).
+\end{itemize}
+\column{.46\textwidth}
+\begin{block}{Reversibilidad aproximada}
+\[\max_m\big|\tr(\Pi P^{2n})-\tr\big((P^n)^\top\Pi P^n\big)\big|\le4\cdot10^{-4}\]
+(gen); $3\cdot10^{-5}$ (mito).
+\end{block}
+\end{columns}
+\idea{La teoría se aplica a la matriz estimada. La convergencia a $\pi$ es lenta ($\tau\gg27$ Ma): a escala de primates la cadena conserva información ancestral, que es lo que el reloj necesita.}
+\fuente{§5.1 y §4.8; Teoremas 5.1--5.3, Proposiciones 3--4}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}[t,shrink=6]{R3. El reloj: identidad esperada frente a identidad observada}
+\espacioteorico
+\begin{columns}[T,onlytextwidth]
+\column{.52\textwidth}
+\centering
+\includegraphics[width=\linewidth]{figura2.png}
+\column{.44\textwidth}
+\textbf{Paso 1: ¿el algoritmo implementa el modelo?}
+\[\dtv\big(F^{\mathrm{sim}},F_n\big)=0{,}002\text{--}0{,}004,\qquad F_n=(P^n)^\top\Pi P^n\]
+en los 10 casos (Proposición~1). \textbf{Sí.}
+\par\smallskip
+\textbf{Paso 2: ¿el modelo reproduce los datos?}
+\par\smallskip
+{\footnotesize
+\begin{tabular}{lcc}
+\toprule
+ & obs.\ / IP 95\% gen & obs.\ / IP 95\% mito \\
+\midrule
+Pan & $0{,}884$ / $[0{,}898;0{,}929]$ & $0{,}916$ / $[0{,}927;0{,}932]$ \\
+Pongo & $0{,}848$ / $[0{,}809;0{,}848]$ & $0{,}858$ / $[0{,}857;0{,}865]$ \\
+Macaca & $0{,}789$ / $[0{,}696;0{,}751]$ & $0{,}795$ / $[0{,}759;0{,}767]$ \\
+\bottomrule
+\end{tabular}}
+\end{columns}
+\idea{Los datos \textbf{cruzan} la curva $p(2n)$: más cambios de los predichos en especies cercanas y menos en lejanas. Con $14\times$ más sitios los intervalos se estrechan y el patrón se vuelve más nítido: es sistemático, no ruido.}
+\fuente{§5.2; Figura 2; Proposiciones 1 y 4}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}[t,shrink=5]{R4. Estimación del tiempo dejando una especie fuera}
+\espacioteorico
+\begin{columns}[T,onlytextwidth]
+\column{.40\textwidth}
+\centering
+\includegraphics[width=.95\linewidth]{figura3.png}
+\column{.56\textwidth}
+\centering\footnotesize
+\begin{tabular}{lrrr}
+\toprule
+Especie & $t$ (Ma) & $\hat t$ \cgen{gen} & $\hat t$ \cmito{mito} \\
+\midrule
+Chimpancé & 6{,}5 & 10{,}1 \ (+56\%) & 8{,}2 \ (+26\%) \\
+Gorila & 8{,}5 & 10{,}3 \ (+21\%) & 10{,}4 \ (+22\%) \\
+Orangután & 14{,}0 & 12{,}1 \ ($-$13\%) & 14{,}2 \ (+2\%) \\
+Gibón & 18{,}5 & 13{,}3 \ ($-$28\%) & 15{,}4 \ ($-$17\%) \\
+Macaco & 27{,}0 & 17{,}1 \ ($-$37\%) & 20{,}9 \ ($-$23\%) \\
+\bottomrule
+\end{tabular}
+\par\medskip\raggedright\small
+\textbf{Teoría (diap.~7--8).} Si el modelo es cierto, $\hat t$ es consistente y su error es de muestreo, con DE por método delta.
+\par\smallskip
+\textbf{Lo observado.} DE de muestreo: $0{,}9$--$1{,}3$ Ma (gen), $0{,}2$--$0{,}4$ Ma (mito). Las barras $\pm1{,}96$ DE alcanzan $\hat t=t$ sólo en \textbf{2 de 10} casos.
+\[\boxed{\text{error relativo medio: }31\%\ (\text{gen})\ \to\ 18\%\ (\text{mito})}\]
+\end{columns}
+\idea{\textbf{Compresión hacia el centro}: los tiempos recientes se sobreestiman y los antiguos se subestiman. El error supera el de muestreo, y máxima verosimilitud da lo mismo: la limitación está en el modelo, no en el estimador.}
+\fuente{§5.3; Figura 3; Proposición 5}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}[t,shrink=4]{R5. Separar error de muestreo y error de modelo}
+\espacioteorico
+\centering
+\includegraphics[width=.72\linewidth]{figura4.png}
+\par\raggedright
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\textbf{Mundo simulado} (modelo cierto, $P$ = consenso)
+\begin{itemize}
+\item Media de $\hat t$ a menos de $0{,}1$ Ma (gen) y $0{,}3$ Ma (mito) del $t$ verdadero: \textbf{sin sesgo apreciable}.
+\end{itemize}
+\column{.48\textwidth}
+\textbf{Datos reales}
+\begin{itemize}
+\item Dentro del IP 95\% sólo en 2/5 (gen) y 1/5 (mito), siempre con el mismo signo.
+\item Con mito el IP es $\approx4\times$ más angosto y la discrepancia se \textbf{hace más clara}.
+\end{itemize}
+\end{columns}
+\idea{Si el error fuera de muestreo, disminuiría al aumentar $L$; aquí aumenta su significancia. El error es de \textbf{especificación}: tasa no constante entre sitios o en el tiempo.}
+\fuente{§5.3; Figura 4}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}[t,shrink=6]{R6. Sesgo, varianza y horizonte del reloj (modelo cierto)}
+\espacioteorico
+\centering
+\includegraphics[width=.70\linewidth]{figura4ab.png}
+\par\raggedright
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\textbf{Teoría (diap.~8).} Método delta:
+\[\operatorname{Var}(\hat m)\approx\frac{p(m)\,(1-p(m))}{L\,p'(m)^2},\qquad |p'(m)|=O(\lambda_2^m),\]
+así que la DE crece al menos como $\lambda_2^{-m}$.
+\column{.48\textwidth}
+\textbf{Lo observado} ($R=500$ alineamientos por $t$)
+\begin{itemize}
+\item Sesgo $<1\%$ de $t$ entre 3 y 100 Ma (gen); $<0{,}5\%$ hasta 400 Ma (mito).
+\item DE simulada $\approx$ delta hasta $\sim$100 Ma (gen) y $\sim$400 Ma (mito).
+\item A 27 Ma: DE $1{,}9$ vs.\ $0{,}53$ Ma; cociente $3{,}5\approx\sqrt{L_{\rm mito}/L_{\rm gen}}=3{,}7$.
+\end{itemize}
+\end{columns}
+\[\boxed{\text{Horizonte (DER}\le10\%):\ \ \cgen{119\text{ Ma}}\ (\text{gen}),\qquad \cmito{788\text{ Ma}}\ (\text{mito})}\]
+\idea{La DER tiene forma de U: a tiempos cortos hay pocas diferencias que contar y a tiempos largos domina la saturación. El horizonte es una propiedad del modelo fijo, no una validación biológica.}
+\fuente{§5.4; Figura 5 del informe; Proposición 4(b)}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}[t,shrink=6]{R7. Más datos reducen la varianza, no el sesgo}
+\espacioteorico
+\centering
+\includegraphics[width=.74\linewidth]{figura5ab.png}
+\par\raggedright
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\textbf{Precisión.} Si la diferencia fuera ruido, el CV de $\hat P$ debería bajar en
+\[\sqrt{15.844/1.141}\approx3{,}7.\]
+Observado: $2{,}3$--$3{,}6\times$ (bootstrap paramétrico, $B=200$). La mitocondria no necesita Laplace ni recortes.
+\column{.48\textwidth}
+\textbf{Tasa por linaje} $\sum_i\pi_i(1-P_{ii})/\Delta t$ (sust./sitio/Ma):
+\par\smallskip
+{\footnotesize
+\begin{tabular}{lccc}
+\toprule
+ & $t$ & gen & mito \\
+\midrule
+Pan & 6{,}5 & 0{,}0107 & 0{,}0070 \\
+Pongo & 14{,}0 & 0{,}0066 & 0{,}0058 \\
+Macaca & 27{,}0 & 0{,}0047 & 0{,}0046 \\
+\bottomrule
+\end{tabular}}
+\end{columns}
+\idea{Bajo (H1)--(H6) la tasa estimada no debería depender de la especie de calibración. Cae $\approx1{,}5\times$ entre 6,5 y 27 Ma incluso con $14\times$ más sitios: \textbf{no es ruido de muestreo}.}
+\fuente{§5.5; Figura 6 del informe}
+\end{frame}
+
+% ------------------------------------------------------------
+\begin{frame}[t,shrink=4]{R8. ¿Por qué cae la tasa? Heterogeneidad entre sitios}
+\espacioteorico
+\begin{columns}[T,onlytextwidth]
+\column{.52\textwidth}
+\textbf{Mezcla de velocidades} (violación de H5). Si una fracción $\omega_r$ de sitios cambia con velocidad $\rho_r$, la diferencia esperada respecto del equilibrio es
+\[p_{\rm mix}(m)-p_\infty\approx\sum_r\omega_r\,c\,e^{-a\rho_r m},\]
+una \textbf{mezcla de exponenciales}.
+\begin{block}{Hecho}
+$m\mapsto\log\sum_r\omega_re^{-a\rho_rm}$ es convexa (Cauchy--Schwarz), así que la tasa aparente
+\[-\tfrac{d}{dm}\log\big(p_{\rm mix}(m)-p_\infty\big)\]
+\textbf{decrece} con $m$.
+\end{block}
+\column{.44\textwidth}
+\textbf{Lectura}
+\begin{itemize}
+\item Los sitios rápidos (3.ª posición del codón) se saturan pronto; los lentos siguen cambiando.
+\item Una mezcla $\sum_r\omega_rP_r^{\,n}$ no es, en general, de la forma $P^n$ para una única $P$.
+\item Calibrar con especies cercanas da tasas altas; con lejanas, bajas (Ho et al., 2005).
+\end{itemize}
+\begin{alertblock}{No contrastado aún}
+Requiere tasas por clase de sitios (posición del codón, modelo $+\Gamma$). Otras causas posibles: errores en los tiempos de calibración y diferencias entre linajes.
+\end{alertblock}
+\end{columns}
+\idea{La caída de la tasa y la compresión de los tiempos son exactamente lo que produce una mezcla de velocidades ajustada con una sola cadena homogénea.}
+\fuente{§5.2 y §5.5; argumento de convexidad añadido para la exposición}
+\end{frame}
+
