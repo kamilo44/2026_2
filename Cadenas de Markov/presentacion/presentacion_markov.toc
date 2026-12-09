@@ -1,3 +1,4 @@
+\babel@toc {spanish}{}\relax 
 \beamer@sectionintoc {1}{Contexto y pregunta}{3}{0}{1}
 \beamer@sectionintoc {2}{El modelo}{7}{0}{2}
 \beamer@sectionintoc {3}{Resultados teóricos}{10}{0}{3}

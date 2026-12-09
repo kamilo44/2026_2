@@ -232,14 +232,14 @@ e.tex))
 (/usr/share/texlive/texmf-dist/tex/generic/pgf/libraries/decorations/pgflibrary
 decorations.pathreplacing.code.tex))
 (/usr/share/texlive/texmf-dist/tex/latex/appendixnumberbeamer/appendixnumberbea
-mer.sty)
+mer.sty) (/usr/share/texlive/texmf-dist/tex/latex/ragged2e/ragged2e.sty)
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 87.
+(hyperref)                removing `math shift' on input line 91.
 
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 87.
+(hyperref)                removing `math shift' on input line 91.
 
 (/usr/share/texmf/tex/latex/lm/t1lmss.fd)
 (/usr/share/texlive/texmf-dist/tex/latex/l3backend/l3backend-pdftex.def)
@@ -266,7 +266,7 @@ y-English.dict)
 ry-English.dict)
 (/usr/share/texlive/texmf-dist/tex/latex/translator/translator-theorem-dictiona
 ry-English.dict) (./presentacion_markov.nav)
-Overfull \vbox (64.57912pt too high) detected at line 89
+Overfull \vbox (64.57912pt too high) detected at line 93
 (/usr/share/texmf/tex/latex/lm/ot1lmss.fd)
 (/usr/share/texmf/tex/latex/lm/omllmm.fd)
 (/usr/share/texmf/tex/latex/lm/omslmsy.fd)
@@ -274,118 +274,85 @@ Overfull \vbox (64.57912pt too high) detected at line 89
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsa.fd)
 (/usr/share/texlive/texmf-dist/tex/latex/amsfonts/umsb.fd)
 (/usr/share/texmf/tex/latex/lm/ot1lmr.fd)
-Overfull \vbox (15.63992pt too high) detected at line 89
+Overfull \vbox (15.63992pt too high) detected at line 93
 [1{/var/lib/texmf/fonts/map/pdftex/updmap/pdftex.map} <./img//logoverdeUNAL.png
->] (/usr/share/texmf/tex/latex/lm/ts1lmss.fd) [2] [3] [4 <./img//arbol_primates
-.jpg>] [5 <./img//rna_and_adn_composition.png (PNG copy)>] [6] [7] [8]
-Overfull \vbox (3.24828pt too high) detected at line 291
+>] (/usr/share/texmf/tex/latex/lm/ts1lmss.fd) [2] [3]
+Underfull \hbox (badness 2503) in paragraph at lines 150--150
+[]\T1/lmss/m/n/9 Herramienta es-tán-dar para []datar di-ver-gen-cias[]
+
+Overfull \vbox (15.9185pt too high) detected at line 150
+[4 <./img//arbol_primates.jpg>] [5 <./img//rna_and_adn_composition.png (PNG cop
+y)>] [6] [7] [8]
+Overfull \vbox (3.24828pt too high) detected at line 295
 [9] [10]
-
-Class beamer Warning: Frame text is shrunk by a factor of 10.17609 percent inst
-ead of 1 percent on input line 318.
-
-[11]
-
-Class beamer Warning: Frame text is shrunk by a factor of 6.1142 percent instea
-d of 1 percent on input line 344.
-
-[12]
-
-Class beamer Warning: Frame text is shrunk by a factor of 16.21857 percent inst
-ead of 4 percent on input line 375.
-
+Overfull \vbox (10.74847pt too high) detected at line 322
+[11] [12]
+Overfull \vbox (26.76242pt too high) detected at line 379
 [13]
+Overfull \hbox (3.07191pt too wide) detected at line 407
+\T1/lmss/m/sl/9 D[] \OT1/lmss/m/n/9 := \U/msb/m/n/9 P\OT1/lmss/m/n/9 (\T1/lmss/
+m/sl/9 Y \OT1/lmss/m/n/9 = \T1/lmss/m/sl/9 s[] \OMS/lmsy/m/n/9 j \T1/lmss/m/sl/
+9 X \OT1/lmss/m/n/9 = \T1/lmss/m/sl/9 s[]\OT1/lmss/m/n/9 )\OML/lmm/m/it/9 ;  []
 
-Class beamer Warning: Frame text is shrunk by a factor of 26.73187 percent inst
-ead of 4 percent on input line 404.
 
+Overfull \vbox (40.24211pt too high) detected at line 407
 [14]
-
-Class beamer Warning: Frame text is shrunk by a factor of 13.90228 percent inst
-ead of 1 percent on input line 436.
-
+Overfull \vbox (26.25868pt too high) detected at line 439
 [15]
-
-Class beamer Warning: Frame text is shrunk by a factor of 21.16852 percent inst
-ead of 13 percent on input line 465.
-
+Overfull \vbox (42.41pt too high) detected at line 467
 [16]
-
-Class beamer Warning: Frame text is shrunk by a factor of 25.26703 percent inst
-ead of 11 percent on input line 489.
-
+Overfull \vbox (6.25566pt too high) detected at line 490
 [17]
-
-Class beamer Warning: Frame text is shrunk by a factor of 16.5924 percent inste
-ad of 3 percent on input line 519.
-
+Overfull \vbox (16.75679pt too high) detected at line 520
 [18] [19]
-Overfull \vbox (1.63904pt too high) detected at line 544
+Overfull \vbox (1.63904pt too high) detected at line 545
 [20]
+Overfull \hbox (1.79654pt too wide) in paragraph at lines 568--568
+[]\T1/lmss/m/n/10 Diagnóstico de cada raíz: parte imag-i-naria descar-tada, en-
+tradas recor-tadas y er-ror $[] \OMS/lmsy/m/n/10 j\T1/lmss/m/sl/10 P[] \OMS/lms
+y/m/n/10 ^^@
 
-Class beamer Warning: Frame text is shrunk by a factor of 13.2782 percent inste
-ad of 1 percent on input line 567.
-
+Overfull \vbox (25.26552pt too high) detected at line 568
 [21] [22]
-
-Class beamer Warning: Frame text is shrunk by a factor of 36.23505 percent inst
-ead of 3 percent on input line 597.
-
+Overfull \vbox (10.9546pt too high) detected at line 593
 [23 <./img//figura1.png>]
+Underfull \hbox (badness 10000) in paragraph at lines 625--625
+[]\T1/lmss/m/n/9 Reversibilidad aprox-i-mada: usar
 
-Class beamer Warning: Frame text is shrunk by a factor of 36.23505 percent inst
-ead of 3 percent on input line 631.
-
+Underfull \hbox (badness 1342) in paragraph at lines 625--625
+\T1/lmss/m/n/9 cam-bia la iden-ti-dad en a lo más
 [24] (/usr/share/texmf/tex/latex/lm/t1lmr.fd)
-Overfull \hbox (29.73088pt too wide) detected at line 660
-\T1/lmss/m/sl/10 d[][]F[]\OML/lmm/m/it/10 ; \T1/lmss/m/sl/10 F[][] \OT1/lmss/m/
-n/10 = \T1/lmss/m/n/10 0[]002[]0[]004\OML/lmm/m/it/10 ;  \T1/lmss/m/sl/10 F[] \
-OT1/lmss/m/n/10 = (\T1/lmss/m/sl/10 P[]\OT1/lmss/m/n/10 )[]^^E\T1/lmss/m/sl/10 
-P[]
+Overfull \hbox (24.21906pt too wide) detected at line 654
+\T1/lmss/m/sl/9 d[][]F[]\OML/lmm/m/it/9 ; \T1/lmss/m/sl/9 F[][] \OT1/lmss/m/n/9
+ = \T1/lmss/m/n/9 0[]002[]0[]004\OML/lmm/m/it/9 ;  \T1/lmss/m/sl/9 F[] \OT1/lms
+s/m/n/9 = (\T1/lmss/m/sl/9 P[]\OT1/lmss/m/n/9 )[]^^E\T1/lmss/m/sl/9 P[]
 
-Overfull \hbox (45.7491pt too wide) in paragraph at lines 660--660
-[][]  
+Overfull \hbox (23.45807pt too wide) in paragraph at lines 654--654
+[][] 
 
-Class beamer Warning: Frame text is shrunk by a factor of 17.33093 percent inst
-ead of 6 percent on input line 660.
-
+Overfull \vbox (26.2866pt too high) detected at line 654
 [25 <./img//figura2.png>]
-
-Class beamer Warning: Frame text is shrunk by a factor of 33.98132 percent inst
-ead of 5 percent on input line 690.
-
+Overfull \vbox (25.89967pt too high) detected at line 683
 [26 <./img//figura3.png>]
-
-Class beamer Warning: Frame text is shrunk by a factor of 35.57587 percent inst
-ead of 4 percent on input line 713.
-
+Underfull \hbox (badness 2460) in paragraph at lines 702--702
+[]\T1/lmss/bx/n/9 Mundo sim-u-lado \T1/lmss/m/n/9 (mod-elo cierto):
 [27 <./img//figura4.png>]
-Overfull \hbox (10.23683pt too wide) detected at line 737
-[]\OT1/lmss/m/n/10 ([]) \OMS/lmsy/m/n/10 ^^Y []\OML/lmm/m/it/10 ;  \OMS/lmsy/m/
-n/10 j\T1/lmss/m/sl/10 p[]\OT1/lmss/m/n/10 (\T1/lmss/m/sl/10 m\OT1/lmss/m/n/10 
-)\OMS/lmsy/m/n/10 j \OT1/lmss/m/n/10 = \T1/lmss/m/sl/10 O\OT1/lmss/m/n/10 (\OML
-/lmm/m/it/10 ^^U[]\OT1/lmss/m/n/10 )\OML/lmm/m/it/10 ;
-
-Class beamer Warning: Frame text is shrunk by a factor of 45.05005 percent inst
-ead of 6 percent on input line 737.
-
-[28 <./img//figura4ab.png>]
-
-Class beamer Warning: Frame text is shrunk by a factor of 34.21478 percent inst
-ead of 6 percent on input line 766.
-
-[29 <./img//figura5ab.png>]
-
-Class beamer Warning: Frame text is shrunk by a factor of 37.09412 percent inst
-ead of 4 percent on input line 794.
-
+Overfull \vbox (29.7343pt too high) detected at line 725
+[28 <./img//figura4ab.png>] [29 <./img//figura5ab.png>]
+Overfull \vbox (26.00096pt too high) detected at line 774
 [30] [31] [32]
-Overfull \vbox (5.81914pt too high) detected at line 824
+Overfull \vbox (5.81914pt too high) detected at line 804
 [33] [34 <./img//piolin_gracias.jpg> <./img//piolin_thankyou.jpg>]
 
 Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `\translate ' on input line 840.
+(hyperref)                removing `\translate ' on input line 820.
 
+
+Underfull \hbox (badness 10000) in paragraph at lines 837--837
+[]|\T1/lmss/m/n/8 Homogeneidad tem-po-ral
+
+Underfull \hbox (badness 10000) in paragraph at lines 837--837
+[]|\T1/lmss/m/n/8 Estacionariedad y re-
 [35] [36] [37] [38] (./presentacion_markov.aux) )
 (see the transcript file for additional information){/usr/share/texmf/fonts/enc
 /dvips/lm/lm-ts1.enc}{/usr/share/texmf/fonts/enc/dvips/lm/lm-ec.enc}{/usr/share
@@ -394,9 +361,9 @@ Package hyperref Warning: Token not allowed in a PDF string (Unicode):
 f/fonts/enc/dvips/lm/lm-rm.enc}</usr/share/texmf/fonts/type1/public/lm/lmex10.p
 fb></usr/share/texmf/fonts/type1/public/lm/lmmi10.pfb></usr/share/texmf/fonts/t
 ype1/public/lm/lmmi12.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi5.pfb></u
-sr/share/texmf/fonts/type1/public/lm/lmmi7.pfb></usr/share/texmf/fonts/type1/pu
+sr/share/texmf/fonts/type1/public/lm/lmmi6.pfb></usr/share/texmf/fonts/type1/pu
 blic/lm/lmmi8.pfb></usr/share/texmf/fonts/type1/public/lm/lmmi9.pfb></usr/share
-/texmf/fonts/type1/public/lm/lmr7.pfb></usr/share/texmf/fonts/type1/public/lm/l
+/texmf/fonts/type1/public/lm/lmr6.pfb></usr/share/texmf/fonts/type1/public/lm/l
 mss10.pfb></usr/share/texmf/fonts/type1/public/lm/lmss12.pfb></usr/share/texmf/
 fonts/type1/public/lm/lmss8.pfb></usr/share/texmf/fonts/type1/public/lm/lmss9.p
 fb></usr/share/texmf/fonts/type1/public/lm/lmssbo10.pfb></usr/share/texmf/fonts
@@ -409,5 +376,5 @@ are/texmf/fonts/type1/public/lm/lmsy8.pfb></usr/share/texmf/fonts/type1/public/
 lm/lmsy9.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols
 /msbm10.pfb></usr/share/texlive/texmf-dist/fonts/type1/public/amsfonts/symbols/
 msbm7.pfb>
-Output written on presentacion_markov.pdf (38 pages, 1282520 bytes).
+Output written on presentacion_markov.pdf (38 pages, 1284769 bytes).
 Transcript written on presentacion_markov.log.
